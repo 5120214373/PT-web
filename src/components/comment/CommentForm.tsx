@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import {BUTTON_STYLES} from "@/constants/buttonStyles";
 
 interface CommentFormProps {
   onSubmit: (content: string) => Promise<void>;
@@ -46,7 +47,7 @@ const CommentForm: React.FC<CommentFormProps> = ({
         <button
           type="submit"
 
-          className="px-4 py-2  text-white cursor-pointer rounded-md  bg-gradient-to-r from-[#5E8B7E] to-[#4F7A6F] transition-colors disabled:bg-gray-400"
+          className={`px-4 py-2  text-white cursor-pointer rounded-md  ${BUTTON_STYLES.THEME.primary.bg} transition-colors disabled:bg-gray-400`}
           disabled={isSubmitting || !content.trim()}
         >
           {isSubmitting ? '提交中...' : buttonText}

@@ -6,6 +6,7 @@ import { Toaster } from "react-hot-toast";
 import DownloadBountyButton from "@/components/bounty/DownloadBountyButton";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import { useArbitration } from "@/hooks/useArbitration";
+import {BUTTON_STYLES} from "@/constants/buttonStyles";
 export function ArbitrationPage() {
   const { 
     useArbitrationBounties,
@@ -68,7 +69,7 @@ export function ArbitrationPage() {
                       <td className="px-4 py-2 space-x-2">
                         <div className="flex gap-2">
                           <button
-                            className="bg-gradient-to-r from-[#5E8B7E] to-[#4F7A6F] cursor-pointer text-white rounded-lg shadow-md hover:shadow-lg hover:from-[#4F7A6F] hover:to-[#3D685F] transition-all duration-300 px-4 py-2"
+                            className={`${BUTTON_STYLES.THEME.primary.bg} cursor-pointer text-white rounded-lg shadow-md ${BUTTON_STYLES.THEME.primary.hover} transition-all duration-300 px-4 py-2`}
                             onClick={() =>
                               handleApprove(item.submissionId || 0)
                             }

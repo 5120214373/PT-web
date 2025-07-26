@@ -57,7 +57,7 @@ export default function AppendBountyButton({
   return (
     <>
       <button
-        className={`bg-gradient-to-r from-[#5E8B7E] to-[#4F7A6F] cursor-pointer text-white rounded-lg shadow-md hover:shadow-lg hover:from-[#4F7A6F] hover:to-[#3D685F] transition-all duration-300 px-4 py-2 ${className}`}
+        className={`${BUTTON_STYLES.THEME.primary.bg} cursor-pointer text-white rounded-lg shadow-md ${BUTTON_STYLES.THEME.primary.hover} transition-all duration-300 px-4 py-2 ${className}`}
         onClick={debouncedOpenAppendModal}
       >
         <span className="flex items-center justify-center gap-1.5">
@@ -121,7 +121,7 @@ export default function AppendBountyButton({
               </button>
               <button
                 onClick={debouncedHandleAppend}
-                className={`px-4 py-2 cursor-pointer bg-gradient-to-r from-[#5E8B7E] to-[#4F7A6F] text-white rounded-lg hover:from-[#4F7A6F] hover:to-[#3D685F] transition-colors shadow-md flex items-center gap-1.5 ${
+                className={`px-4 py-2 cursor-pointer ${BUTTON_STYLES.THEME.primary.bg} text-white rounded-lg ${BUTTON_STYLES.THEME.primary.hoverColor} transition-colors shadow-md flex items-center gap-1.5 ${
                   !appendAmount || appendBountyMutation.isPending
                     ? "opacity-50 cursor-not-allowed"
                     : ""

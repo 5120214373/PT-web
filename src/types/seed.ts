@@ -39,15 +39,15 @@ export interface publishSeedData {
 }
 // 列表页使用的种子简要信息
 export interface SeedListItem {
-    id: number;               // 种子ID//
-    name: string;            // 种子名称//
-    description?: string;    // 种子描述//
-    size: number | string;    // 大小//
+    id: number;               // 种子ID
+    name: string;            // 种子名称
+    description?: string;    // 种子描述
+    size: number | string;    // 大小
     // category: string;         // 分类
-    tags?: string[];        // 标签列表///
-    price: number;            // 价格//
-    status: string;           // 状态//
-    downloadCount?: number;   // 下载次数//
+    tags?: string[];        // 标签列表
+    price: number;            // 价格
+    status: string;           // 状态
+    downloadCount?: number;   // 下载次数
     // score?: number;           // 评分
 }
 

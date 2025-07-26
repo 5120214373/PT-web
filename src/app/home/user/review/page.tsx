@@ -96,7 +96,7 @@ export function ResourceReviewPage() {
                       <td className="px-4 py-2 space-x-2">
                         <button
                           onClick={() => handleApprove(item.id)}
-                          className={` bg-gradient-to-r from-[#5E8B7E] to-[#4F7A6F] cursor-pointer text-white rounded-lg shadow-md hover:shadow-lg hover:from-[#4F7A6F] hover:to-[#3D685F] transition-all duration-300 px-4 py-2 `}
+                          className={` ${BUTTON_STYLES.THEME.primary.bg} cursor-pointer text-white rounded-lg shadow-md ${BUTTON_STYLES.THEME.primary.hover} transition-all duration-300 px-4 py-2 `}
                           disabled={
                             approveResourceMutation.isPending ||
                             rejectResourceMutation.isPending

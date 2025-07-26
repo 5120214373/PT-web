@@ -1,5 +1,6 @@
 // 种子分类ID映射表
 export const categoryMap: Record<string, string> = {
+  "全部": "0",
   "电影": "1",
   "剧集": "2",
   "音乐": "3",

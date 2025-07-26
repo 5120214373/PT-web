@@ -35,7 +35,7 @@ export default function DownloadBountyButton({
     <button
       className={`${
         BUTTON_STYLES.STANDARD.padding
-      } bg-gradient-to-r from-[#5E8B7E] to-[#4F7A6F] text-white rounded-lg shadow-md hover:shadow-lg hover:from-[#4F7A6F] hover:to-[#3D685F] transition-all duration-300 py-2 px-4 flex items-center justify-center gap-1.5 cursor-pointer ${
+      } ${BUTTON_STYLES.THEME.primary.bg} text-white rounded-lg shadow-md ${BUTTON_STYLES.THEME.primary.hover} transition-all duration-300 py-2 px-4 flex items-center justify-center gap-1.5 cursor-pointer ${
         downloadResourceMutation.isPending
           ? "opacity-70 cursor-not-allowed"
           : ""

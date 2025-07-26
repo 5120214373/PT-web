@@ -7,6 +7,7 @@ import SubmitSeedButton from "@/components/bounty/SubmitSeedButton";
 import PublishBountyButton from "@/components/bounty/PublishBountyButton";
 import { Coins, User, FileText } from "lucide-react";
 import { useBounty } from "@/hooks/useBounty";
+import {BUTTON_STYLES} from "@/constants/buttonStyles";
 
 export default function BountyPage() {
   const { useBountyList } = useBounty();
@@ -63,7 +64,7 @@ export default function BountyPage() {
               <p className="text-[#6B7C79] mt-1 max-w-md">发布一个悬赏，让其他用户帮你寻找资源</p>
               <button
                 onClick={() => document.querySelector<HTMLButtonElement>('[data-testid="publish-bounty-btn"]')?.click()}
-                className="mt-6 px-6 py-2.5 bg-gradient-to-r from-[#5E8B7E] to-[#4F7A6F] text-white rounded-full shadow-md hover:shadow-lg transform hover:scale-105 transition-all duration-300 flex items-center gap-2"
+                className={`mt-6 px-6 py-2.5 ${BUTTON_STYLES.THEME.primary.bg} text-white rounded-full shadow-md hover:shadow-lg transform hover:scale-105 transition-all duration-300 flex items-center gap-2`}
               >
                 <Coins size={18} />
                 发布悬赏
@@ -128,8 +129,8 @@ export default function BountyPage() {
                       <div className="flex flex-col gap-3 md:ml-6 mt-5 md:mt-0">                        <SubmitSeedButton
                           bountyId={item.bountyId || 0}
                           onSuccess={() => refetch()}
-                          bgColor="bg-gradient-to-r from-[#5E8B7E] to-[#4F7A6F]"
-                          hoverColor="hover:from-[#4F7A6F] hover:to-[#3D685F]"
+                          bgColor={`${BUTTON_STYLES.THEME.primary.bg}`}
+                          hoverColor={`${BUTTON_STYLES.THEME.primary.hoverColor}`}
                         />
                         <AppendBountyButton
                           bountyId={item.bountyId || 0}

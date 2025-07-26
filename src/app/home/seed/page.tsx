@@ -1,125 +1,95 @@
 "use client";
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import Navbar from "../../../components/Navbar";
+import Navbar from "@/components/Navbar";
 import { useRouter } from "next/navigation";
 import { SeedListItem } from "@/types/seed";
 import { tagMap } from "@/constants/tags";
+import { categoryMap } from "@/constants/categories";
 import { message } from "antd";
-import { useSeed } from "@/hooks/useSeed";
-// 定义分类类型
-type Category =
-  | "全部"
-  | "电影"
-  | "剧集"
-  | "音乐"
-  | "动漫"
-  | "游戏"
-  | "综艺"
-  | "体育"
-  | "软件"
-  | "学习"
-  | "纪录片";
-
+import { useSeed,SeedRecord } from "@/hooks/useSeed";
+import {BUTTON_STYLES} from "@/constants/buttonStyles";
 export default function SeedCenter() {
   const router = useRouter();
-  const { useRecommendSeeds, useSeedSearch, useSeedList } = useSeed();
   // 处理发布按钮点击
   const handlePublishClick = () => {
     router.push("/home/seed/publish");
   };
-  // 当前选中的分类
-  const [currentCategory, setCurrentCategory] = useState<Category>("全部");
-
-  // 筛选状态 - 只使用一个标签数组
-  const [selectedTags, setSelectedTags] = useState<string[]>([]);  const [searchTerm, setSearchTerm] = useState(""); // 搜索关键词  
-  const [pageSize, _setPageSize] = useState(2);
-  
-  const categories: Category[] = [
-    "全部",
-    "电影",
-    "剧集",
-    "音乐",
-    "动漫",
-    "游戏",
-    "综艺",
-    "体育",
-    "纪录片",
-  ];
-
+  // 点击种子名称跳转到详情页
+  const handleSeedClick = (seedId: number) => {
+    router.push(`/home/seed/detail/${seedId}`);
+  };
+  // 分类、标签、关键词状态
+  const [currentCategory, setCurrentCategory] = useState("全部");
+  const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  const [searchTerm, setSearchTerm] = useState("");
   // 种子列表数据
   const [seedItems, setSeedItems] = useState<SeedListItem[]>([]);
-  const [totalCount, setTotalCount] = useState(0);  
-  
-  // 滚动加载相关
+  const [totalCount, setTotalCount] = useState(0);
+  const pageSize = 2;
+  // 分类和标签列表
+  const allTags = Object.values(tagMap);
+  const categories = Object.keys(categoryMap);
+
+  // 滚动与加载相关
   const loaderRef = useRef<HTMLDivElement>(null);
-    // 加载推荐种子列表 - 无限滚动版本
-  const { 
-    data: recommendedSeedsData, 
+  const { useRecommendSeeds, useSeedSearch, useSeedList } = useSeed();
+  // 推荐种子
+  const {
+    data: recommendedSeedsData,
     isLoading: isRecommendedLoading,
     fetchNextPage: fetchNextRecommendPage,
     hasNextPage: hasNextRecommendPage,
     isFetchingNextPage: isFetchingNextRecommendPage,
     refetch: refetchRecommendedSeeds,
-    isError: isRecommendError
+    isError: isRecommendError,
   } = useRecommendSeeds(pageSize);
-  
-  // 搜索结果 - 无限滚动版本
-  const { 
-    data: searchResults, 
+
+  // 搜索种子
+  const {
+    data: searchResults,
     isLoading: isSearchLoading,
     fetchNextPage: fetchNextSearchPage,
     hasNextPage: hasNextSearchPage,
     isFetchingNextPage: isFetchingNextSearchPage,
-    refetch: refetchSearchResults
+    refetch: refetchSearchResults,
   } = useSeedSearch(searchTerm, pageSize);
-  
-  // 筛选后的种子列表 - 无限滚动版本
-  const { 
-    data: filteredSeedList, 
+
+  // 筛选种子
+  const {
+    data: filteredSeedList,
     isLoading: isFilteredLoading,
     fetchNextPage: fetchNextFilteredPage,
     hasNextPage: hasNextFilteredPage,
     isFetchingNextPage: isFetchingNextFilteredPage,
-    refetch: refetchFilteredSeedList
+    refetch: refetchFilteredSeedList,
   } = useSeedList({
     category: currentCategory,
     tags: selectedTags,
     keywords: searchTerm,
     pageSize: pageSize,
   });
-  
+
   // 整合加载状态
   const isLoading = isRecommendedLoading || isSearchLoading || isFilteredLoading;
   const isFetchingNextPage = isFetchingNextRecommendPage || isFetchingNextSearchPage || isFetchingNextFilteredPage;
   const hasNextPage = hasNextRecommendPage || hasNextSearchPage || hasNextFilteredPage;
-    // 加载更多数据的函数
+  // 加载更多数据
   const loadMoreItems = useCallback(() => {
-    if (isFetchingNextPage || !hasNextPage) {
-      console.log('Skip loading more items:', { isFetchingNextPage, hasNextPage });
-      return;
-    }
-    
-    console.log('Loading more items...');
-    
+    // 区分获取数据方式
     if (selectedTags.length === 0 && currentCategory === "全部" && !searchTerm) {
-      console.log('Loading more recommended seeds');
       fetchNextRecommendPage();
     } else if (searchTerm) {
-      console.log('Loading more search results for:', searchTerm);
       fetchNextSearchPage();
     } else {
-      console.log('Loading more filtered seeds for category:', currentCategory, 'tags:', selectedTags);
       fetchNextFilteredPage();
     }
   }, [
-    isFetchingNextPage, 
-    hasNextPage, 
-    fetchNextRecommendPage, 
-    fetchNextSearchPage, 
+    fetchNextRecommendPage,
+    fetchNextSearchPage,
     fetchNextFilteredPage,
-    selectedTags, 
-    currentCategory, 
-    searchTerm
+    selectedTags,
+    currentCategory,
+    searchTerm,
   ]);
   // 无限滚动处理
   useEffect(() => {
@@ -127,199 +97,112 @@ export default function SeedCenter() {
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries[0].isIntersecting && hasNextPage && !isFetchingNextPage) {
-          console.log('Intersection observed! Loading more items...');
           loadMoreItems();
         }
       },
-      { threshold: 0.1, rootMargin: '0px 0px 200px 0px' }
+      { threshold: 0.1, rootMargin: "0px 0px 200px 0px" }
     );
-    
+
     if (currentObserverTarget) {
       observer.observe(currentObserverTarget);
-      console.log('Observer attached to loader element');
     }
-    
+
     return () => {
       if (currentObserverTarget) {
         observer.unobserve(currentObserverTarget);
       }
     };
   }, [hasNextPage, isFetchingNextPage, loadMoreItems]);
-    // 加载推荐种子列表
+  // 格式化种子数据
+  function mapList(list: SeedRecord[]): SeedListItem[] {
+    return list.map((item) => ({
+      id: item.torrentId,
+      name: item.torrentName,
+      description: item.torrentDescription,
+      tags: item.tagNames || item.tags || [],
+      size: item.torrentSize,
+      price: item.originPrice,
+      status: item.torrentStatus ? item.torrentStatus : "normal",
+      downloadCount: item.downloadCount || 0,
+      //  score: item.score,
+      //   downloadLimit: item.downloadLimit || 0,
+      //   uploadTime: item.uploadTime || [],
+    }));
+  }
+  // 更新为推荐种子
   useEffect(() => {
-    if (recommendedSeedsData && recommendedSeedsData.pages.length > 0) {
-      const allSeeds = recommendedSeedsData.pages.flatMap(page => page.seeds || []);
-      
-      const formattedList = allSeeds.map((item) => ({
-        id: item.torrentId,
-        name: item.torrentName,
-        description: item.torrentDescription,
-        tags: item.tags || [],
-        size: item.torrentSize,
-        price: item.originPrice,
-        status: item.status ? item.status : "可用",
-        downloadCount: item.downloadCount || 0,
-      }));
-      
-      setSeedItems(formattedList);
-      
-      // 使用最后一页的总数
+    if (currentCategory === "全部"&&recommendedSeedsData && recommendedSeedsData.pages.length > 0) {
+      const allSeeds = recommendedSeedsData.pages.flatMap(page => page.seeds || []);      
+      setSeedItems(mapList(allSeeds));
+      // 更新为最新的总数
       const lastPage = recommendedSeedsData.pages[recommendedSeedsData.pages.length - 1];
       setTotalCount(lastPage.totalItems || 0);
-      console.log("加载推荐种子成功，总数:", lastPage.totalItems);
-    } else if (isRecommendedLoading) {
-      console.log("正在加载推荐种子...");
-    } else if (!isRecommendedLoading && (!recommendedSeedsData || recommendedSeedsData.pages.length === 0)) {
-      console.log("推荐种子数据为空，尝试重新加载");
-      if (selectedTags.length === 0 && currentCategory === "全部" && !searchTerm) {
+    } else if (currentCategory === "全部"&&!isRecommendedLoading && (!recommendedSeedsData || recommendedSeedsData.pages.length === 0)) {
         refetchRecommendedSeeds();
-      }
     }
-  }, [recommendedSeedsData, isRecommendedLoading, refetchRecommendedSeeds, selectedTags, currentCategory, searchTerm]);
-  
-  // 处理搜索结果
+  }, [
+    recommendedSeedsData,
+    isRecommendedLoading,
+    refetchRecommendedSeeds,
+    currentCategory,
+  ]);
+
+  // 更新为搜索结果
   useEffect(() => {
     if (searchTerm && searchResults && searchResults.pages.length > 0) {
       const allSearchResults = searchResults.pages.flatMap(page => page.seeds || []);
-      
-      const formattedList = allSearchResults.map((item) => ({
-        id: item.torrentId,
-        name: item.torrentName,
-        description: item.torrentDescription || "",
-        tags: item.tags || [],
-        size: typeof item.torrentSize === 'number' 
-          ? item.torrentSize 
-          : typeof item.torrentSize === 'string' && !isNaN(parseFloat(item.torrentSize))
-            ? parseFloat(item.torrentSize)
-            : 0,
-        price: item.originPrice || 0,
-        status: item.status || "可用",
-        downloadCount: item.downloadCount || 0,
-      }));
-      
-      setSeedItems(formattedList);
-      
-      // 使用最后一页的总数
+      setSeedItems(mapList(allSearchResults));
+      // 更新为最新的总数
       const lastPage = searchResults.pages[searchResults.pages.length - 1];
       setTotalCount(lastPage.totalItems || 0);
     }
   }, [searchTerm, searchResults]);
-  
-  // 获取筛选后的种子列表
+
+  // 更新为分类和标签筛选结果
   useEffect(() => {
     if (filteredSeedList && filteredSeedList.pages.length > 0 && 
        (selectedTags.length > 0 || currentCategory !== "全部")) {
-      
       const allFilteredSeeds = filteredSeedList.pages.flatMap(page => page.torrents || []);
-      
-      const formattedList = allFilteredSeeds.map((item) => ({
-        id: item.torrentId,
-        name: item.torrentName,
-        description: item.torrentDescription,
-        tags: item.tags || [],
-        size: item.torrentSize,
-        price: item.originPrice,
-        status: item.torrentStatus || "未知",
-        downloadCount: item.downloadCount || 0,
-      }));
-      
-      setSeedItems(formattedList);
-      
-      // 使用最后一页的总数
+      setSeedItems(mapList(allFilteredSeeds));
+      // 更新为最新的总数
       const lastPage = filteredSeedList.pages[filteredSeedList.pages.length - 1];
       setTotalCount(lastPage.totalItems || 0);
     }
   }, [filteredSeedList, selectedTags, currentCategory]);
-  
-  // 搜索按钮点击事件
-  const handleSearch = () => {
-    if (searchTerm) {
-      // 重置数据，新的搜索结果会通过 useEffect 加载
-      setSeedItems([]);
-      setTotalCount(0);
-    }
-  };  // 切换选择状态
-  const toggleSelection = (
-    list: string[],
-    setList: React.Dispatch<React.SetStateAction<string[]>>,
-    item: string
-  ) => {
-    // 正常的标签切换逻辑
-    if (list.includes(item)) {
-      setList(list.filter((i) => i !== item));
+
+  // 处理标签点击
+  const toggleSelection = (tag: string) => {
+    if (selectedTags.includes(tag)) {
+      setSelectedTags(selectedTags.filter((i) => i !== tag));
     } else {
-      // 限制最多选择5个标签
-      if (list.length >= 5) {
+      if (selectedTags.length >= 5) {
         message.warning("最多只能选择5个标签");
         return;
       }
-      setList([...list, item]);
+      setSelectedTags([...selectedTags, tag]);
     }
-    
-    // 重置数据，新的筛选结果会通过 useEffect 加载
-    setSeedItems([]);
-    setTotalCount(0);
   };
-
-  // 点击种子名称跳转到详情页
-  const handleSeedClick = (seedId: number) => {
-    router.push(`/home/seed/detail/${seedId}`);
-  }; // 常用标签列表
-  const allTags = Object.values(tagMap);
-  // 渲染标签筛选条件
-  const renderFilterConditions = () => {
-    return (
-      <div className="w-full">
-        <div className="flex flex-wrap gap-2">
-          {allTags.map((tag) => (
-            <button
-              key={tag}
-              onClick={() =>
-                toggleSelection(selectedTags, setSelectedTags, tag)
-              }
-              className={`px-3 py-1 rounded text-sm cursor-pointer ${
-                selectedTags.includes(tag)
-                  ? "bg-[#5E8B7E] text-white"
-                  : "bg-gray-200 text-gray-700"
-              }`}
-            >
-              {tag}
-            </button>
-          ))}
-        </div>
-        <div className="mt-4 text-xs text-gray-500">
-          已选择 {selectedTags.length} 个标签
-        </div>
-      </div>
-    );
-  };  // 处理分类点击
-  const handleCategoryClick = (category: Category) => {
+  // 处理分类点击
+  const handleCategoryClick = (category: string) => {
     setCurrentCategory(category);
-
-    // 如果点击"全部"分类，清空已选择的标签
     if (category === "全部") {
       setSelectedTags([]);
     }
-    
-    // 重置数据，新的筛选结果会通过 useEffect 加载
-    setSeedItems([]);
-    setTotalCount(0);
   };
 
   return (
     <Navbar name="种子中心">
       <div className="bg-white rounded-lg shadow p-6">
-        {/* 顶部添加发布按钮 */}
         <div className="flex justify-between items-center mb-6">
           <h1 className="text-2xl font-bold text-teal-700">种子搜索</h1>
           <button
             onClick={handlePublishClick}
-            className={` bg-gradient-to-r from-[#5E8B7E] to-[#4F7A6F] cursor-pointer text-white rounded-lg shadow-md hover:shadow-lg hover:from-[#4F7A6F] hover:to-[#3D685F] transition-all duration-300 px-4 py-2 `}
+            className={`${BUTTON_STYLES.THEME.primary.bg} cursor-pointer text-white rounded-lg shadow-md ${BUTTON_STYLES.THEME.primary.hover} transition-all duration-300 px-4 py-2 `}
           >
             发布种子
           </button>
         </div>
-        {/* 分类导航 */}
+        {/* 分类 */}
         <div className="flex flex-wrap gap-2 mb-6 border-b pb-4">
           {categories.map((category) => (
             <button
@@ -328,16 +211,14 @@ export default function SeedCenter() {
               className={`px-4 py-2 rounded transition-colors cursor-pointer ${
                 currentCategory === category
                   ? "bg-[#5E8B7E] text-white"
-                  : category === "全部"
-                  ? "bg-gray-300 text-gray-800 hover:bg-gray-400"
                   : "bg-gray-200 text-gray-700 hover:bg-gray-300"
               }`}
             >
-              {category === "全部" ? "全部" : category}
+              {category}
             </button>
           ))}
         </div>
-        {/* 筛选区域 */}
+        {/* 标签 */}
         <div className="mb-6">
           <h2 className="text-lg font-semibold mb-4 text-teal-700">
             请选择标签
@@ -345,7 +226,28 @@ export default function SeedCenter() {
               (最多选择5个)
             </span>
           </h2>
-          <div className="w-full">{renderFilterConditions()}</div>
+          <div className="w-full">
+            <div className="w-full">
+              <div className="flex flex-wrap gap-2">
+                {allTags.map((tag) => (
+                  <button
+                    key={tag}
+                    onClick={() => toggleSelection(tag)}
+                    className={`px-3 py-1 rounded text-sm cursor-pointer ${
+                      selectedTags.includes(tag)
+                        ? "bg-[#5E8B7E] text-white"
+                        : "bg-gray-200 text-gray-700"
+                    }`}
+                  >
+                    {tag}
+                  </button>
+                ))}
+              </div>
+              <div className="mt-4 text-xs text-gray-500">
+                已选择 {selectedTags.length} 个标签
+              </div>
+            </div>
+          </div>
         </div>
         {/* 搜索框 */}
         <div className="mb-6">
@@ -359,14 +261,7 @@ export default function SeedCenter() {
               }}
               className="flex-1 p-2 border border-gray-300 rounded focus:border-teal-500 focus:ring-1 focus:ring-teal-500 outline-none"
               placeholder="输入关键词搜索..."
-              onKeyPress={(e) => e.key === "Enter" && handleSearch()}
             />
-            <button
-              onClick={handleSearch}
-              className={` bg-gradient-to-r from-[#5E8B7E] to-[#4F7A6F] cursor-pointer text-white rounded-lg shadow-md hover:shadow-lg hover:from-[#4F7A6F] hover:to-[#3D685F] transition-all duration-300 px-4 py-2 `}
-            >
-              搜索
-            </button>
           </div>
         </div>
         {/* 种子列表卡片视图 */}
@@ -383,17 +278,6 @@ export default function SeedCenter() {
               </span>
             )}
           </h2>
-          {/* <div className="flex space-x-2">
-            <button className="px-3 py-1 text-sm border border-teal-600 text-teal-600 rounded hover:bg-teal-50 transition-colors">
-              最新发布
-            </button>
-            <button className="px-3 py-1 text-sm border border-gray-300 text-gray-600 rounded hover:bg-gray-50 transition-colors">
-              最多下载
-            </button>
-            <button className="px-3 py-1 text-sm border border-gray-300 text-gray-600 rounded hover:bg-gray-50 transition-colors">
-              评分最高
-            </button>
-          </div> */}
         </div>
         {isLoading ? (
           <div className="py-20 flex flex-col justify-center items-center">
@@ -439,15 +323,11 @@ export default function SeedCenter() {
             <p className="text-gray-400 text-sm mb-4">
               请尝试调整筛选条件或发布一个新种子
             </p>
-            
+
             {/* 添加重试按钮 */}
             {(isRecommendError || seedItems.length === 0) && (
               <button
                 onClick={() => {
-                  console.log("重试加载数据");
-                  setSeedItems([]);
-                  setTotalCount(0);
-                  
                   if (selectedTags.length === 0 && currentCategory === "全部" && !searchTerm) {
                     refetchRecommendedSeeds();
                   } else if (searchTerm) {
@@ -472,15 +352,10 @@ export default function SeedCenter() {
               >
                 <div className="p-4">
                   <div className="flex justify-between items-start mb-2">
-                    {/* <span className="px-2 py-1 bg-teal-50 text-teal-700 rounded text-xs font-medium">
-                      {item.category}
-                    </span> */}
                     <span
                       className={`px-2 py-1 rounded-full text-xs font-medium ${
                         item.status === "可用"
                           ? "bg-green-100 text-green-800"
-                          : item.status === "审核中"
-                          ? "bg-yellow-100 text-yellow-800"
                           : "bg-red-100 text-red-800"
                       }`}
                     >
@@ -564,63 +439,18 @@ export default function SeedCenter() {
                         {item.downloadCount}
                       </span>
                     )}
-                    {/* {item.score !== undefined && (
-                      <span className="text-xs text-gray-500 flex items-center">
-                        <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
-                        </svg>
-                        {item.score ? item.score.toFixed(1) : "-"}
-                      </span>
-                    )} */}
                   </div>
                 </div>
               </div>
             ))}
           </div>
         )}
-          {/* 无限滚动加载指示器 */}
-        {!isLoading && seedItems.length > 0 && (
-          <div 
-            ref={loaderRef} 
-            className="mt-8 py-8 text-center border-t border-gray-200"
-            style={{ minHeight: '100px' }}
-          >
-            {isFetchingNextPage ? (
-              <div className="flex justify-center items-center">
-                <svg
-                  className="animate-spin h-6 w-6 text-teal-600 mr-2"
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                >
-                  <circle
-                    className="opacity-25"
-                    cx="12"
-                    cy="12"
-                    r="10"
-                    stroke="currentColor"
-                    strokeWidth="4"
-                  ></circle>
-                  <path
-                    className="opacity-75"
-                    fill="currentColor"
-                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-                  ></path>
-                </svg>
-                <span className="text-gray-600">加载更多...</span>
-              </div>
-            ) : hasNextPage ? (
-              <button 
-                onClick={loadMoreItems}
-                className="px-4 py-2 bg-teal-600 text-white rounded hover:bg-teal-700 transition-colors"
-              >
-                加载更多
-              </button>
-            ) : (
-              <span className="text-gray-500">已加载全部内容</span>
-            )}
-          </div>
-        )}
+        <div
+          ref={loaderRef}
+          className="mt-8 py-8 text-center border-t border-gray-200"
+        >
+          已经加载到底啦
+        </div>
       </div>
     </Navbar>
   );

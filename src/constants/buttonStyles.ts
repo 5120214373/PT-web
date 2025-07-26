@@ -27,5 +27,12 @@ export const BUTTON_STYLES = {
       bg: "bg-red-600",
       hover: "hover:bg-red-700",
     },
+  },
+  THEME:{
+    primary: {
+      bg: "bg-gradient-to-r from-[#5E8B7E] to-[#4F7A6F]",
+      hover: "hover:shadow-lg hover:from-[#4F7A6F] hover:to-[#3D685F]",
+      hoverColor: "${hover:from-[#4F7A6F] hover:to-[#3D685F]}",
+    },
   }
 };

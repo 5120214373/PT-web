@@ -11,6 +11,7 @@ import {
   MessageCircle, // 新增
 } from "lucide-react";
 import clsx from "clsx";
+import {BUTTON_STYLES} from "@/constants/buttonStyles";
 
 type DashboardLayoutProps = {
   children: ReactNode;
@@ -106,7 +107,7 @@ export default function DashboardLayout({ children, title }: DashboardLayoutProp
       </aside>      {/* Main Content */}
       <div className="flex-1 flex flex-col m-2 ml-0">
         {/* Header */}
-        <header className="bg-gradient-to-r from-[#5E8B7E] to-[#4F7A6F] text-white rounded-lg shadow-md p-3 border-b border-[#E0E5E3] flex items-center justify-between">
+        <header className={`${BUTTON_STYLES.THEME.primary.bg} text-white rounded-lg shadow-md p-3 border-b border-[#E0E5E3] flex items-center justify-between`}>
           <h1 className="ml-4 text-xl font-bold flex items-center">
             <div className="h-8 w-1 bg-[#FFD700] rounded-full mr-3 shadow-sm"></div>
             {title}

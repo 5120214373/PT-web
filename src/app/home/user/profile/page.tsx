@@ -7,6 +7,7 @@ import UserProfileCard from "@/components/user/UserProfileCard";
 import ImageUpload from "@/components/user/ImageUpload";
 import BeginnerHandbook from "@/components/user/BeginnerHandbook";
 import { useUser } from "@/hooks/useUser";
+import {BUTTON_STYLES} from "@/constants/buttonStyles";
 
 export default function ProfilePage() {
   // 使用React Query封装的用户相关hook
@@ -138,7 +139,7 @@ export default function ProfilePage() {
           style={{ background: "rgba(0, 0, 0, 0.6)" }}
         >
           <div className="bg-white rounded-xl shadow-2xl w-full max-w-md transform transition-all duration-300 scale-100">
-            <div className="bg-gradient-to-r from-[#5E8B7E] to-[#4F7A6F] text-white rounded-t-xl py-4 px-6 flex items-center justify-between">
+            <div className={`${BUTTON_STYLES.THEME.primary.bg} text-white rounded-t-xl py-4 px-6 flex items-center justify-between`}>
               <h2 className="text-xl font-bold flex items-center">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -223,7 +224,7 @@ export default function ProfilePage() {
                   </button>
                   <button
                     onClick={handleSaveProfile}
-                    className={`bg-gradient-to-r cursor-pointer from-[#5E8B7E] to-[#4F7A6F] text-white px-5 py-2.5 rounded-lg shadow-md hover:shadow-lg hover:from-[#4F7A6F] hover:to-[#3D685F] transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-opacity-50 ${
+                    className={`bg-gradient-to-r cursor-pointer from-[#5E8B7E] to-[#4F7A6F] text-white px-5 py-2.5 rounded-lg shadow-md ${BUTTON_STYLES.THEME.primary.hover} transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-opacity-50 ${
                       updateProfileMutation.isPending ||
                       uploadAvatarMutation.isPending
                         ? "opacity-50 cursor-not-allowed"
@@ -252,7 +253,7 @@ export default function ProfilePage() {
           style={{ background: "rgba(0, 0, 0, 0.6)" }}
         >
           <div className="bg-white rounded-xl shadow-2xl w-full max-w-md transform transition-all duration-300 scale-100">
-            <div className="bg-gradient-to-r from-[#5E8B7E] to-[#4F7A6F] text-white rounded-t-xl py-4 px-6 flex items-center justify-between">
+            <div className={`${BUTTON_STYLES.THEME.primary.bg} text-white rounded-t-xl py-4 px-6 flex items-center justify-between`}>
               <h2 className="text-xl font-bold flex items-center">
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -395,7 +396,7 @@ export default function ProfilePage() {
                   </button>
                   <button
                     onClick={handleUpdatePassword}
-                    className={`bg-gradient-to-r cursor-pointer from-[#5E8B7E] to-[#4F7A6F] text-white px-5 py-2.5 rounded-lg shadow-md hover:shadow-lg hover:from-[#4F7A6F] hover:to-[#3D685F] transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-opacity-50 ${
+                    className={`bg-gradient-to-r cursor-pointer from-[#5E8B7E] to-[#4F7A6F] text-white px-5 py-2.5 rounded-lg shadow-md ${BUTTON_STYLES.THEME.primary.hover} transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-opacity-50 ${
                       updatePasswordMutation.isPending
                         ? "opacity-50 cursor-not-allowed"
                         : ""

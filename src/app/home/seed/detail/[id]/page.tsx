@@ -179,7 +179,7 @@ export default function SeedDetailPage() {
               <button
                   onClick={handleSendMessage}
 
-                  className={`${BUTTON_STYLES.STANDARD.padding} cursor-pointer bg-gradient-to-r from-[#5E8B7E] to-[#4F7A6F] text-white rounded flex items-center`}
+                  className={`${BUTTON_STYLES.STANDARD.padding} cursor-pointer ${BUTTON_STYLES.THEME.primary.bg} text-white rounded flex items-center`}
               >
                 <svg
                     xmlns="http://www.w3.org/2000/svg"
@@ -288,7 +288,7 @@ export default function SeedDetailPage() {
                 ))}
               </div>
               <button
-                className={`bg-gradient-to-r from-[#5E8B7E] to-[#4F7A6F] cursor-pointer text-white rounded-lg shadow-md hover:shadow-lg hover:from-[#4F7A6F] hover:to-[#3D685F] transition-all duration-300 px-4 py-2`}
+                className={`${BUTTON_STYLES.THEME.primary.bg} cursor-pointer text-white rounded-lg shadow-md ${BUTTON_STYLES.THEME.primary.hover} transition-all duration-300 px-4 py-2`}
                 onClick={handleSubmitRating}
               >
                 提交评分

@@ -1,4 +1,3 @@
-// components/ProtectedRoute.tsx
 "use client";
 
 import { ReactNode, useEffect, useState } from "react";
@@ -20,7 +19,6 @@ export default function ProtectedRoute({ children, requiredLevel }: ProtectedRou
   }, []);
 
   const checkUserPermission = () => {
-    // 默认未授权
     let isAuthorized = false;
     
     try {
@@ -67,6 +65,5 @@ export default function ProtectedRoute({ children, requiredLevel }: ProtectedRou
     );
   }
 
-  // 已授权则显示子组件
   return authorized ? <>{children}</> : null;
 }

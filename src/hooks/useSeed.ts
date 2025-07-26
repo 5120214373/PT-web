@@ -1,4 +1,3 @@
-// hooks/useSeed.ts
 import { useMutation, useQuery, useQueryClient, useInfiniteQuery } from "@tanstack/react-query";
 import { seedApi } from "@/apinew/seedApi"; 
 import type { publishSeedData, SeedDetail, getSeedListParams } from "@/types/seed";
@@ -6,18 +5,19 @@ import { getCategoryNameById } from "@/constants/categories";
 import { getTagNameById } from "@/constants/tags";
 
 // 定义API返回的记录类型
-interface SeedRecord {
+export interface SeedRecord {
   torrentId: number;
   torrentName: string;
   torrentDescription: string;
   torrentSize: string | number;
   downloadCount: number;
-  torrentStatus: string;
   originPrice: number;
   score: number;
+  torrentStatus?: string;
+  status?:string;
   downloadLimit?: number;
   uploadTime?: string[];
-  tagNames?: string[] | null;
+  tagNames?: string[] ;
   tagIds?: string[];
   tags?: string[];
 }
@@ -26,29 +26,16 @@ interface SeedRecord {
  */
 export function useSeed() {
   const queryClient = useQueryClient();
-    // 获取推荐种子列表 - 无限滚动版本 ok
+    // 获取推荐种子列表
   const useRecommendSeeds = (pageSize: number = 12) => useInfiniteQuery({
     queryKey: ["recommendSeedsInfinite"],
     queryFn: async ({ pageParam = 1 }) => {
       console.log("获取推荐种子，页码:", pageParam, "每页数量:", pageSize);
       const response = await seedApi.getRecommendSeeds(pageParam, pageSize).promise;
       console.log("获取推荐种子use:", response);
-      const res = response.data.records || [];
-      const total = response.data.total || res.length;
+      const seeds = response.data.records || [];
+      const total = response.data.total || seeds.length;
       const totalPages = response.data.pages || Math.ceil(total / pageSize);
-      const seeds: getSeedListParams[] = res.map((item: SeedRecord) => ({
-        torrentId: item.torrentId,
-        torrentName: item.torrentName,
-        torrentDescription: item.torrentDescription,
-        torrentSize: item.torrentSize,
-        downloadCount: item.downloadCount,
-        status: item.torrentStatus,
-        originPrice: item.originPrice,
-        score: item.score,
-        downloadLimit: item.downloadLimit || 0,
-        uploadTime: item.uploadTime || [],
-        tags: item.tagNames || null,
-      }));
       
       return {
         seeds,
@@ -83,22 +70,11 @@ export function useSeed() {
       
       console.log("搜索种子，关键词:", keyword, "页码:", pageParam, "每页数量:", pageSize);
       const response = await seedApi.getSeedListBySearch(keyword, pageParam, pageSize).promise;
-      const byKeyResult = response?.data?.items || [];
-      const total = response?.data?.total || byKeyResult.length;
+      console.log("获取搜索种子use:", response);
+
+      const seeds = response?.data?.items || [];
+      const total = response?.data?.total || seeds.length;
       const totalPages = response?.data?.pages || Math.ceil(total / pageSize);
-      const seeds: getSeedListParams[] = byKeyResult.map((item: SeedRecord) => ({
-        torrentId: item.torrentId,
-        torrentName: item.torrentName,
-        torrentDescription: item.torrentDescription || "",
-        torrentSize: item.torrentSize || "未知",
-        downloadCount: item.downloadCount || 0,
-        status: item.torrentStatus || "normal",
-        originPrice: item.originPrice || 0,
-        score: item.score || 0,
-        downloadLimit: item.downloadLimit || 0,
-        uploadTime: item.uploadTime || [],
-        tags: item.tagNames || [],
-      }));
       
       return {
         seeds,
@@ -118,6 +94,7 @@ export function useSeed() {
     enabled: !!keyword && keyword.trim() !== "", // 只有当有关键词时才执行查询
     staleTime: 2 * 60 * 1000, // 2分钟缓存
   });   
+
    // 获取种子列表（带分类和标签筛选）
   const useSeedList = (params: {
     category: string;
@@ -127,7 +104,7 @@ export function useSeed() {
   }) => useInfiniteQuery({
     queryKey: ["seedListInfinite", params.category, params.tags, params.keywords],
     queryFn: async ({ pageParam = 1 }) => {
-      let categoryResult: Array<SeedRecord> = [];
+      let torrents: Array<SeedRecord> = [];
       const pageSize = params.pageSize || 12;
       let total: number | undefined = undefined;
       
@@ -138,24 +115,18 @@ export function useSeed() {
         pageSize: pageSize
       };
       
-      console.log("获取筛选种子列表，分类:", params.category, "标签:", params.tags, "页码:", pageParam);
-      
       // 根据是否有标签选择不同的API调用
       if (!params.tags || params.tags.length === 0) {
         //无无限滚动
         const response = await seedApi.getSeedList(apiParams).promise;
-        categoryResult = response?.data || [];
+        torrents = response?.data || [];
       } else {
         const response = await seedApi.getSeedList(apiParams).promise;
-        categoryResult = response?.data?.items || [];
-        total = response?.data?.total || categoryResult.length;
+        torrents = response?.data?.items || [];
+        total = response?.data?.total || torrents.length;
       }
-      
-      // 将结果转换为数组
-      const torrents = Array.from(categoryResult.values());
       const totalItems = total || torrents.length;
       const totalPages = Math.ceil(totalItems / pageSize);
-      
       return {
         torrents,
         currentPage: pageParam,

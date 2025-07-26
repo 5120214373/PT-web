@@ -1,5 +1,6 @@
 import { UserProfile } from "@/types/user";
 import Image from 'next/image';
+import {BUTTON_STYLES} from "@/constants/buttonStyles";
 
 // 用户等级标签映射
 const LEVEL_LABELS: Record<number, { label: string; color: string }> = {
@@ -182,7 +183,7 @@ export default function UserProfileCard({
         <div className="space-y-3">
           <button
             type="button"
-            className="w-full cursor-pointer bg-gradient-to-r from-[#5E8B7E] to-[#4F7A6F] text-white py-3 rounded-lg shadow-md hover:shadow-lg hover:from-[#4F7A6F] hover:to-[#3D685F] transition-all duration-300 flex items-center justify-center"
+            className={`w-full cursor-pointer ${BUTTON_STYLES.THEME.primary.bg} text-white py-3 rounded-lg shadow-md ${BUTTON_STYLES.THEME.primary.hover} transition-all duration-300 flex items-center justify-center`}
             onClick={onEditClick}
           >
             <svg

@@ -8,6 +8,7 @@ import { UploadOutlined } from "@ant-design/icons";
 import { useSeed } from "@/hooks/useSeed";
 import { tagMap } from "@/constants/tags";
 import { useSeedPublishStore } from "@/store/seedPublishStore";
+import {BUTTON_STYLES} from "@/constants/buttonStyles";
 const { TextArea } = Input;
 const { Option } = Select;
 
@@ -808,7 +809,7 @@ export default function SeedPublish() {
                       }}
                       className={`cursor-pointer px-3 py-1.5 rounded-full text-sm transition-all duration-300 ${
                         (formData.tags || []).includes(tag)
-                          ? "bg-gradient-to-r from-[#5E8B7E] to-[#4F7A6F] text-white shadow-md transform hover:scale-105 hover:shadow-lg"
+                          ? `${BUTTON_STYLES.THEME.primary.bg} text-white shadow-md transform hover:scale-105 hover:shadow-lg`
                           : "bg-[#F1F4F3] text-[#556B66] hover:bg-[#E6EAE8] hover:shadow-sm hover:translate-y-[-2px]"
                       }`}
                     >
@@ -861,7 +862,7 @@ export default function SeedPublish() {
                       {(formData.tags || []).map((tag) => (
                         <span
                           key={tag}
-                          className="inline-flex items-center px-3 py-1.5 bg-gradient-to-r from-[#5E8B7E] to-[#4F7A6F] text-white text-sm rounded-full shadow-md transition-all duration-300 hover:shadow-lg hover:translate-y-[-2px]"
+                          className={`inline-flex items-center px-3 py-1.5 ${BUTTON_STYLES.THEME.primary.bg} text-white text-sm rounded-full shadow-md transition-all duration-300 hover:shadow-lg hover:translate-y-[-2px]`}
                         >
                           {tag}
                           <button

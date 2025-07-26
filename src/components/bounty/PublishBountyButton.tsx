@@ -73,7 +73,7 @@ export default function PublishBountyButton({
       {" "}
       <button
         data-testid="publish-bounty-btn"
-        className={`${BUTTON_STYLES.STANDARD.padding} bg-gradient-to-r from-[#5E8B7E] to-[#4F7A6F] cursor-pointer text-white rounded-lg shadow-md hover:shadow-lg hover:from-[#4F7A6F] hover:to-[#3D685F] transition-all duration-300 px-4 py-2 ${className}`}
+        className={`${BUTTON_STYLES.STANDARD.padding} ${BUTTON_STYLES.THEME.primary.bg} cursor-pointer text-white rounded-lg shadow-md ${BUTTON_STYLES.THEME.primary.hover} transition-all duration-300 px-4 py-2 ${className}`}
         onClick={openModal}
       >
         <span className="flex items-center gap-1.5">
@@ -149,7 +149,7 @@ export default function PublishBountyButton({
                     onClick={() => toggleTag(id)}
                     className={`px-3 py-1.5 rounded-full text-sm cursor-pointer transition duration-200 shadow-sm ${
                       selectedTags.includes(id)
-                        ? "bg-gradient-to-r from-[#5E8B7E] to-[#4F7A6F] text-white"
+                        ? `${BUTTON_STYLES.THEME.primary.bg} text-white`
                         : "bg-[#F1F4F3] text-[#556B66] hover:bg-[#E0E5E3]"
                     }`}
                   >
@@ -206,7 +206,7 @@ export default function PublishBountyButton({
               </button>
               <button
                 onClick={handlePublish}
-                className={`px-5 py-2 bg-gradient-to-r from-[#5E8B7E] to-[#4F7A6F] text-white cursor-pointer rounded-lg hover:from-[#4F7A6F] hover:to-[#3D685F] transition duration-200 shadow-md flex items-center gap-2 ${
+                className={`px-5 py-2 ${BUTTON_STYLES.THEME.primary.bg} text-white cursor-pointer rounded-lg ${BUTTON_STYLES.THEME.primary.hoverColor} transition duration-200 shadow-md flex items-center gap-2 ${
                   !title || !amount || !category || publishBountyMutation.isPending
                     ? "opacity-50 cursor-not-allowed"
                     : ""

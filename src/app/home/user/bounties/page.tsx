@@ -226,7 +226,7 @@ export default function MyBountiesPage() {
                             {item.status === "unconfirmed" && (
                               <div className="flex flex-col space-y-2">
                                 <button
-                                  className={`bg-gradient-to-r from-[#5E8B7E] to-[#4F7A6F] cursor-pointer text-white rounded-lg shadow-md hover:shadow-lg hover:from-[#4F7A6F] hover:to-[#3D685F] transition-all duration-300 px-4 py-2 inline-block flex items-center justify-center gap-1.5`}
+                                  className={`${BUTTON_STYLES.THEME.primary.bg} cursor-pointer text-white rounded-lg shadow-md ${BUTTON_STYLES.THEME.primary.hover} transition-all duration-300 px-4 py-2 inline-block flex items-center justify-center gap-1.5`}
                                   onClick={() =>
                                     debouncedHandleConfirm(item.submissionId)
                                   }
@@ -235,7 +235,7 @@ export default function MyBountiesPage() {
                                   确认资源
                                 </button>
                                 <button
-                                  className={`bg-gradient-to-r from-[#5E8B7E] to-[#4F7A6F] cursor-pointer text-white rounded-lg shadow-md hover:shadow-lg hover:from-[#4F7A6F] hover:to-[#3D685F] transition-all duration-300 px-4 py-2 inline-block flex items-center justify-center gap-1.5`}
+                                  className={`${BUTTON_STYLES.THEME.primary.bg} cursor-pointer text-white rounded-lg shadow-md ${BUTTON_STYLES.THEME.primary.hover} transition-all duration-300 px-4 py-2 inline-block flex items-center justify-center gap-1.5`}
                                   onClick={() =>
                                     debouncedOpenArbitrateModal(item.submissionId)
                                   }
@@ -409,7 +409,7 @@ export default function MyBountiesPage() {
                   </button>
                   <button
                     onClick={debouncedHandleArbitrate}
-                    className={`px-4 py-2 bg-gradient-to-r from-[#5E8B7E] to-[#4F7A6F] text-white rounded-lg hover:from-[#4F7A6F] hover:to-[#3D685F] transition-colors shadow-md flex items-center gap-1.5 ${
+                    className={`px-4 py-2 ${BUTTON_STYLES.THEME.primary.bg} text-white rounded-lg ${BUTTON_STYLES.THEME.primary.hoverColor} transition-colors shadow-md flex items-center gap-1.5 ${
                       !arbitrateReason ? "opacity-50 cursor-not-allowed" : ""
                     }`}
                     disabled={!arbitrateReason}
