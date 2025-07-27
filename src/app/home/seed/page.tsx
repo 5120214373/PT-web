@@ -7,7 +7,7 @@ import { tagMap } from "@/constants/tags";
 import { categoryMap } from "@/constants/categories";
 import { message } from "antd";
 import { useSeed,SeedRecord } from "@/hooks/useSeed";
-import {BUTTON_STYLES} from "@/constants/buttonStyles";
+import {STYLES} from "@/constants/buttonStyles";
 export default function SeedCenter() {
   const router = useRouter();
   // 处理发布按钮点击
@@ -197,7 +197,7 @@ export default function SeedCenter() {
           <h1 className="text-2xl font-bold text-teal-700">种子搜索</h1>
           <button
             onClick={handlePublishClick}
-            className={`${BUTTON_STYLES.THEME.primary.bg} cursor-pointer text-white rounded-lg shadow-md ${BUTTON_STYLES.THEME.primary.hover} transition-all duration-300 px-4 py-2 `}
+            className={`${STYLES.THEME.primary.bg} cursor-pointer text-white rounded-lg shadow-md ${STYLES.THEME.primary.hover} transition-all duration-300 px-4 py-2 `}
           >
             发布种子
           </button>
@@ -210,7 +210,7 @@ export default function SeedCenter() {
               onClick={() => handleCategoryClick(category)}
               className={`px-4 py-2 rounded transition-colors cursor-pointer ${
                 currentCategory === category
-                  ? "bg-[#5E8B7E] text-white"
+                  ? `${STYLES.THEME.primary.bg1_bg} text-white`
                   : "bg-gray-200 text-gray-700 hover:bg-gray-300"
               }`}
             >
@@ -235,7 +235,7 @@ export default function SeedCenter() {
                     onClick={() => toggleSelection(tag)}
                     className={`px-3 py-1 rounded text-sm cursor-pointer ${
                       selectedTags.includes(tag)
-                        ? "bg-[#5E8B7E] text-white"
+                        ? `${STYLES.THEME.primary.bg1_bg} text-white`
                         : "bg-gray-200 text-gray-700"
                     }`}
                   >

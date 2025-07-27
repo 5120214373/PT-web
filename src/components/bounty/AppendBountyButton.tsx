@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useDebounceFn } from "@/hooks/useDebounceFn";
-import { BUTTON_STYLES } from "@/constants/buttonStyles";
+import { STYLES } from "@/constants/buttonStyles";
 import { X, Check, Coins } from "lucide-react";
 import { useBounty } from "@/hooks/useBounty";
 
@@ -15,9 +15,9 @@ interface AppendBountyButtonProps {
 export default function AppendBountyButton({
   bountyId,
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  bgColor = BUTTON_STYLES.COLORS.gray.bg, // 为了向后兼容，保留但不使用
+  bgColor = STYLES.COLORS.gray.bg, // 为了向后兼容，保留但不使用
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  hoverColor = BUTTON_STYLES.COLORS.gray.hover, // 接收但不使用该参数
+  hoverColor = STYLES.COLORS.gray.hover, // 接收但不使用该参数
   onSuccess,
   className = "",
 }: AppendBountyButtonProps) {
@@ -57,7 +57,7 @@ export default function AppendBountyButton({
   return (
     <>
       <button
-        className={`${BUTTON_STYLES.THEME.primary.bg} cursor-pointer text-white rounded-lg shadow-md ${BUTTON_STYLES.THEME.primary.hover} transition-all duration-300 px-4 py-2 ${className}`}
+        className={`${STYLES.THEME.primary.bg} cursor-pointer text-white rounded-lg shadow-md ${STYLES.THEME.primary.hover} transition-all duration-300 px-4 py-2 ${className}`}
         onClick={debouncedOpenAppendModal}
       >
         <span className="flex items-center justify-center gap-1.5">
@@ -72,30 +72,30 @@ export default function AppendBountyButton({
           className="fixed inset-0 flex items-center justify-center z-50"
           style={{ background: "rgba(0,0,0,0.5)" }}
         >
-          <div className="bg-white p-6 rounded-2xl shadow-lg w-96 border border-[#E0E5E3]">
-            <div className="flex justify-between items-center mb-4 pb-2 border-b border-[#E0E5E3]">
-              <h2 className="text-lg font-bold text-[#3D4D49] flex items-center">
-                <div className="h-5 w-1 bg-gradient-to-b from-[#5E8B7E] to-[#4F7A6F] rounded-full mr-2 shadow-sm"></div>
+          <div className={`bg-white p-6 rounded-2xl shadow-lg w-96 border ${STYLES.THEME.primary.unselectedHover_border}`}>
+            <div className={`flex justify-between items-center mb-4 pb-2 border-b ${STYLES.THEME.primary.unselectedHover_border}`}>
+              <h2 className={`text-lg font-bold ${STYLES.THEME.primary.input_text} flex items-center`}>
+                <div className={`h-5 w-1 bg-gradient-to-b ${STYLES.THEME.primary.bgColor} rounded-full mr-2 shadow-sm`}></div>
                 追加悬赏
               </h2>
               <button
                 onClick={closeAppendModal}
-                className="text-[#6B7C79] cursor-pointer hover:text-[#3D4D49] transition-colors p-1 rounded-full hover:bg-[#F1F4F3]"
-                disabled={ appendBountyMutation.isPending}
+                className={`text-[#6B7C79] cursor-pointer hover:${STYLES.THEME.primary.input_text} transition-colors p-1 rounded-full hover:${STYLES.THEME.primary.unselected_bg}`}
+                disabled={appendBountyMutation.isPending}
               >
                 <X size={18} />
               </button>
             </div>
 
             <div className="mb-5">
-              <label className="block mb-2 font-medium text-[#3D4D49] flex items-center">
-                <Coins size={16} className="mr-1.5 text-[#5E8B7E]" />
+              <label className={`block mb-2 font-medium ${STYLES.THEME.primary.input_text} flex items-center`}>
+                <Coins size={16} className={`mr-1.5 ${STYLES.THEME.primary.bg1_text}`} />
                 追加金额
               </label>
               <div className="relative">
                 <input
                   type="number"
-                  className="border border-[#E0E5E3] p-3 w-full rounded-lg focus:outline-none focus:ring-2 focus:ring-[#5E8B7E] transition shadow-sm bg-[#F9FAF9]"
+                  className={`border ${STYLES.THEME.primary.unselectedHover_border} p-3 w-full rounded-lg focus:outline-none focus:ring-2 focus:ring-${STYLES.THEME.primary.bg1} transition shadow-sm bg-[#F9FAF9]`}
                   placeholder="请输入追加悬赏金额"
                   value={appendAmount}
                   onChange={(e) => setAppendAmount(e.target.value)}
@@ -114,14 +114,14 @@ export default function AppendBountyButton({
             <div className="flex justify-end space-x-3">
               <button
                 onClick={closeAppendModal}
-                className="px-4 py-2 cursor-pointer bg-[#F1F4F3] text-[#556B66] rounded-lg hover:bg-[#E0E5E3] transition-colors shadow-sm"
+                className={`px-4 py-2 cursor-pointer ${STYLES.THEME.primary.unselected_bg} text-[#556B66] rounded-lg hover:${STYLES.THEME.primary.unselectedHover_bg} transition-colors shadow-sm`}
                 disabled={ appendBountyMutation.isPending}
               >
                 取消
               </button>
               <button
                 onClick={debouncedHandleAppend}
-                className={`px-4 py-2 cursor-pointer ${BUTTON_STYLES.THEME.primary.bg} text-white rounded-lg ${BUTTON_STYLES.THEME.primary.hoverColor} transition-colors shadow-md flex items-center gap-1.5 ${
+                className={`px-4 py-2 cursor-pointer ${STYLES.THEME.primary.bg} text-white rounded-lg ${STYLES.THEME.primary.hoverColor} transition-colors shadow-md flex items-center gap-1.5 ${
                   !appendAmount || appendBountyMutation.isPending
                     ? "opacity-50 cursor-not-allowed"
                     : ""

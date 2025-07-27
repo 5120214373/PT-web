@@ -9,7 +9,7 @@ import AppendBountyButton from "@/components/bounty/AppendBountyButton";
 import SubmitSeedButton from "@/components/bounty/SubmitSeedButton";
 import DownloadBountyButton from "@/components/bounty/DownloadBountyButton";
 import PublishBountyButton from "@/components/bounty/PublishBountyButton";
-import { BUTTON_STYLES } from "@/constants/buttonStyles";
+import { STYLES } from "@/constants/buttonStyles";
 import { X, Check, FileUp } from "lucide-react";
 import { useBounty } from "@/hooks/useBounty";
 
@@ -210,10 +210,10 @@ export default function MyBountiesPage() {
                                 <AppendBountyButton
                                   bountyId={item.bountyId || 0}
                                   onSuccess={refreshAllData}
-                                  className={`${BUTTON_STYLES.STANDARD.padding} w-auto inline-block`}
+                                  className={`${STYLES.STANDARD.padding} w-auto inline-block`}
                                 />
                                 <button
-                                  className="px-4 py-2 cursor-pointer bg-[#F1F4F3] text-[#556B66] rounded-lg hover:bg-[#E0E5E3] transition-colors shadow-sm"
+                                  className={`px-4 py-2 cursor-pointer ${STYLES.THEME.primary.unselected_bg} text-[#556B66] rounded-lg hover:${STYLES.THEME.primary.unselectedHover_bg} transition-colors shadow-sm`}
                                   onClick={() =>
                                     debouncedHandleCancel(item.bountyId)
                                   }
@@ -226,7 +226,7 @@ export default function MyBountiesPage() {
                             {item.status === "unconfirmed" && (
                               <div className="flex flex-col space-y-2">
                                 <button
-                                  className={`${BUTTON_STYLES.THEME.primary.bg} cursor-pointer text-white rounded-lg shadow-md ${BUTTON_STYLES.THEME.primary.hover} transition-all duration-300 px-4 py-2 inline-block flex items-center justify-center gap-1.5`}
+                                  className={`${STYLES.THEME.primary.bg} cursor-pointer text-white rounded-lg shadow-md ${STYLES.THEME.primary.hover} transition-all duration-300 px-4 py-2 inline-block flex items-center justify-center gap-1.5`}
                                   onClick={() =>
                                     debouncedHandleConfirm(item.submissionId)
                                   }
@@ -235,7 +235,7 @@ export default function MyBountiesPage() {
                                   确认资源
                                 </button>
                                 <button
-                                  className={`${BUTTON_STYLES.THEME.primary.bg} cursor-pointer text-white rounded-lg shadow-md ${BUTTON_STYLES.THEME.primary.hover} transition-all duration-300 px-4 py-2 inline-block flex items-center justify-center gap-1.5`}
+                                  className={`${STYLES.THEME.primary.bg} cursor-pointer text-white rounded-lg shadow-md ${STYLES.THEME.primary.hover} transition-all duration-300 px-4 py-2 inline-block flex items-center justify-center gap-1.5`}
                                   onClick={() =>
                                     debouncedOpenArbitrateModal(item.submissionId)
                                   }
@@ -380,21 +380,21 @@ export default function MyBountiesPage() {
               className="fixed inset-0 flex items-center justify-center z-50"
               style={{ background: "rgba(0,0,0,0.5)" }}
             >
-              <div className="bg-white p-6 rounded-2xl shadow-lg w-96 border border-[#E0E5E3]">
-                <div className="flex justify-between items-center mb-4 pb-2 border-b border-[#E0E5E3]">
-                  <h2 className="text-lg font-bold text-[#3D4D49] flex items-center">
-                    <div className="h-5 w-1 bg-gradient-to-b from-[#5E8B7E] to-[#4F7A6F] rounded-full mr-2 shadow-sm"></div>
+              <div className={`bg-white p-6 rounded-2xl shadow-lg w-96 border ${STYLES.THEME.primary.unselectedHover_border}`}>
+                <div className={`flex justify-between items-center mb-4 pb-2 border-b ${STYLES.THEME.primary.unselectedHover_border}`}>
+                  <h2 className={`text-lg font-bold ${STYLES.THEME.primary.input_text} flex items-center`}>
+                    <div className={`h-5 w-1 bg-gradient-to-b ${STYLES.THEME.primary.bgColor} rounded-full mr-2 shadow-sm`}></div>
                     申请仲裁
                   </h2>
                   <button
                     onClick={debouncedCloseArbitrateModal}
-                    className="text-[#6B7C79] hover:text-[#3D4D49] transition-colors p-1 rounded-full hover:bg-[#F1F4F3]"
+                    className={`text-[#6B7C79] hover:${STYLES.THEME.primary.input_text} transition-colors p-1 rounded-full hover:${STYLES.THEME.primary.unselected_bg}`}
                   >
                     <X size={18} />
                   </button>
                 </div>
                 <textarea
-                  className="border border-[#E0E5E3] p-3 w-full rounded-lg focus:outline-none focus:ring-2 focus:ring-[#5E8B7E] transition shadow-sm bg-[#F9FAF9] mb-5"
+                  className={`border ${STYLES.THEME.primary.unselectedHover_border} p-3 w-full rounded-lg focus:outline-none focus:ring-2 focus:ring-${STYLES.THEME.primary.bg1} transition shadow-sm bg-[#F9FAF9] mb-5`}
                   placeholder="请输入仲裁理由"
                   value={arbitrateReason}
                   onChange={(e) => setArbitrateReason(e.target.value)}
@@ -403,13 +403,13 @@ export default function MyBountiesPage() {
                 <div className="flex justify-end space-x-3">
                   <button
                     onClick={debouncedCloseArbitrateModal}
-                    className="px-4 py-2 bg-[#F1F4F3] text-[#556B66] rounded-lg hover:bg-[#E0E5E3] transition-colors shadow-sm"
+                    className={`px-4 py-2 ${STYLES.THEME.primary.unselected_bg} text-[#556B66] rounded-lg hover:${STYLES.THEME.primary.unselectedHover_bg} transition-colors shadow-sm`}
                   >
                     取消
                   </button>
                   <button
                     onClick={debouncedHandleArbitrate}
-                    className={`px-4 py-2 ${BUTTON_STYLES.THEME.primary.bg} text-white rounded-lg ${BUTTON_STYLES.THEME.primary.hoverColor} transition-colors shadow-md flex items-center gap-1.5 ${
+                    className={`px-4 py-2 ${STYLES.THEME.primary.bg} text-white rounded-lg ${STYLES.THEME.primary.hoverColor} transition-colors shadow-md flex items-center gap-1.5 ${
                       !arbitrateReason ? "opacity-50 cursor-not-allowed" : ""
                     }`}
                     disabled={!arbitrateReason}

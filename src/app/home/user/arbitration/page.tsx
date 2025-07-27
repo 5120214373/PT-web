@@ -6,7 +6,7 @@ import { Toaster } from "react-hot-toast";
 import DownloadBountyButton from "@/components/bounty/DownloadBountyButton";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import { useArbitration } from "@/hooks/useArbitration";
-import {BUTTON_STYLES} from "@/constants/buttonStyles";
+import {STYLES} from "@/constants/buttonStyles";
 export function ArbitrationPage() {
   const { 
     useArbitrationBounties,
@@ -69,7 +69,7 @@ export function ArbitrationPage() {
                       <td className="px-4 py-2 space-x-2">
                         <div className="flex gap-2">
                           <button
-                            className={`${BUTTON_STYLES.THEME.primary.bg} cursor-pointer text-white rounded-lg shadow-md ${BUTTON_STYLES.THEME.primary.hover} transition-all duration-300 px-4 py-2`}
+                            className={`${STYLES.THEME.primary.bg} cursor-pointer text-white rounded-lg shadow-md ${STYLES.THEME.primary.hover} transition-all duration-300 px-4 py-2`}
                             onClick={() =>
                               handleApprove(item.submissionId || 0)
                             }
@@ -81,7 +81,7 @@ export function ArbitrationPage() {
                           </button>
                           <button></button>
                           <button
-                            className="px-4 py-2 cursor-pointer bg-[#F1F4F3] text-[#556B66] rounded-lg hover:bg-[#E0E5E3] transition-colors shadow-sm"
+                            className={`px-4 py-2 cursor-pointer ${STYLES.THEME.primary.unselected_bg} text-[#556B66] rounded-lg hover:${STYLES.THEME.primary.unselectedHover_bg} transition-colors shadow-sm`}
                             onClick={() => handleReject(item.submissionId || 0)}
                             disabled={approveArbitrationMutation.isPending || rejectArbitrationMutation.isPending}
                           >

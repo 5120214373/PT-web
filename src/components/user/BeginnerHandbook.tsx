@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from 'react';
-import {BUTTON_STYLES} from "@/constants/buttonStyles";
+import {STYLES} from "@/constants/buttonStyles";
 
 interface HandbookSection {
     title: string;
@@ -190,7 +190,7 @@ const BeginnerHandbook: React.FC = () => {
                     <div key={index} className="border border-gray-200 rounded-lg overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-200">
                         <button
                             className={`w-full text-left p-4 flex justify-between items-center focus:outline-none transition-colors duration-200 ${
-                                openSection === index ? `${BUTTON_STYLES.THEME.primary.bg} text-white` : 'bg-gray-50 hover:bg-gray-100 text-gray-800'
+                                openSection === index ? `${STYLES.THEME.primary.bg} text-white` : 'bg-gray-50 hover:bg-gray-100 text-gray-800'
                             }`}
                             onClick={() => toggleSection(index)}
                         >

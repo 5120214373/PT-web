@@ -6,7 +6,7 @@ import DashboardLayout from "@/components/DashboardLayout";
 import Navbar from "@/components/Navbar";
 import DownloadBountyButton from "@/components/bounty/DownloadBountyButton";
 import ProtectedRoute from "@/components/ProtectedRoute";
-import { BUTTON_STYLES } from "@/constants/buttonStyles";
+import { STYLES } from "@/constants/buttonStyles";
 import { useAdmin } from "@/hooks/useAdmin";
 
 export function ResourceReviewPage() {
@@ -96,7 +96,7 @@ export function ResourceReviewPage() {
                       <td className="px-4 py-2 space-x-2">
                         <button
                           onClick={() => handleApprove(item.id)}
-                          className={` ${BUTTON_STYLES.THEME.primary.bg} cursor-pointer text-white rounded-lg shadow-md ${BUTTON_STYLES.THEME.primary.hover} transition-all duration-300 px-4 py-2 `}
+                          className={` ${STYLES.THEME.primary.bg} cursor-pointer text-white rounded-lg shadow-md ${STYLES.THEME.primary.hover} transition-all duration-300 px-4 py-2 `}
                           disabled={
                             approveResourceMutation.isPending ||
                             rejectResourceMutation.isPending
@@ -108,7 +108,7 @@ export function ResourceReviewPage() {
                         </button>
                         <button
                           onClick={() => openRejectModal(item.id)}
-                          className="px-4 py-2 cursor-pointer bg-[#F1F4F3] text-[#556B66] rounded-lg hover:bg-[#E0E5E3] transition-colors shadow-sm"
+                          className={`px-4 py-2 cursor-pointer ${STYLES.THEME.primary.unselected_bg} text-[#556B66] rounded-lg hover:${STYLES.THEME.primary.unselectedHover_bg} transition-colors shadow-sm`}
                           disabled={
                             approveResourceMutation.isPending ||
                             rejectResourceMutation.isPending
@@ -156,14 +156,14 @@ export function ResourceReviewPage() {
                 <div className="flex justify-end space-x-3">
                   <button
                     onClick={closeRejectModal}
-                    className={`${BUTTON_STYLES.COLORS.gray.bg} ${BUTTON_STYLES.COLORS.gray.hover} text-white ${BUTTON_STYLES.STANDARD.padding} rounded`}
+                    className={`${STYLES.COLORS.gray.bg} ${STYLES.COLORS.gray.hover} text-white ${STYLES.STANDARD.padding} rounded`}
                     disabled={rejectResourceMutation.isPending}
                   >
                     取消
                   </button>
                   <button
                     onClick={handleRejectSubmit}
-                    className={`${BUTTON_STYLES.COLORS.primary.bg} ${BUTTON_STYLES.COLORS.primary.hover} text-white ${BUTTON_STYLES.STANDARD.padding} rounded`}
+                    className={`${STYLES.COLORS.primary.bg} ${STYLES.COLORS.primary.hover} text-white ${STYLES.STANDARD.padding} rounded`}
                     disabled={
                       rejectResourceMutation.isPending || !rejectReason.trim()
                     }

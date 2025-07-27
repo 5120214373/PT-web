@@ -8,7 +8,7 @@ import { UploadOutlined } from "@ant-design/icons";
 import { useSeed } from "@/hooks/useSeed";
 import { tagMap } from "@/constants/tags";
 import { useSeedPublishStore } from "@/store/seedPublishStore";
-import {BUTTON_STYLES} from "@/constants/buttonStyles";
+import {STYLES} from "@/constants/buttonStyles";
 const { TextArea } = Input;
 const { Option } = Select;
 
@@ -404,11 +404,11 @@ export default function SeedPublish() {
           animation: shimmer 2s infinite linear;
         }
       `}</style>
-      <div className="bg-gradient-to-b from-[#F6F9F8] to-white rounded-2xl shadow-[0_10px_30px_rgba(0,0,0,0.08)] p-8 max-w-5xl mx-auto fade-in">
-        <div className="flex items-center justify-between mb-8 pb-4 border-b border-[#E0E5E3]">
-          <h1 className="text-2xl font-bold text-[#3D4D49] flex items-center">
+      <div className={`bg-gradient-to-b ${STYLES.THEME.primary.main_border_from} to-white rounded-2xl shadow-[0_10px_30px_rgba(0,0,0,0.08)] p-8 max-w-5xl mx-auto fade-in`}>
+        <div className={`flex items-center justify-between mb-8 pb-4 border-b ${STYLES.THEME.primary.unselectedHover_border}`}>
+          <h1 className={`text-2xl font-bold ${STYLES.THEME.primary.input_text} flex items-center`}>
             <svg
-              className="w-6 h-6 mr-2 text-[#5E8B7E]"
+              className={`w-6 h-6 mr-2 ${STYLES.THEME.primary.bg1_text}`}
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -423,9 +423,9 @@ export default function SeedPublish() {
             </svg>
             发布种子
           </h1>
-          <div className="text-sm text-[#6B7C79] bg-[#F1F4F3] px-3 py-1.5 rounded-full flex items-center shadow-sm">
+          <div className={`text-sm text-[#6B7C79] ${STYLES.THEME.primary.unselected_bg} px-3 py-1.5 rounded-full flex items-center shadow-sm`}>
             <svg
-              className="w-4 h-4 mr-1.5 text-[#5E8B7E]"
+              className={`w-4 h-4 mr-1.5 ${STYLES.THEME.primary.bg1_text}`}
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -451,11 +451,11 @@ export default function SeedPublish() {
                   style={{ animationDelay: "0.1s" }}
                 >
                   {/* 名称 */}
-                  <div className="bg-[#F9FAF9] p-5 rounded-xl border border-[#E0E5E3] hover:border-[#5E8B7E] hover:shadow-md transition-all duration-300 h-full flex flex-col justify-between group">
+                  <div className={`bg-[#F9FAF9] p-5 rounded-xl border ${STYLES.THEME.primary.unselectedHover_border} hover:${STYLES.THEME.primary.bg1_border} hover:shadow-md transition-all duration-300 h-full flex flex-col justify-between group`}>
                     <div>
-                      <label className="flex items-center text-sm font-semibold text-[#3D4D49] mb-3 group-hover:text-[#5E8B7E] transition-colors">
+                      <label className={`flex items-center text-sm font-semibold ${STYLES.THEME.primary.input_text} mb-3 group-hover:${STYLES.THEME.primary.bg1_text} transition-colors`}>
                         <svg
-                          className="w-4 h-4 mr-1.5 text-[#5E8B7E]"
+                          className={`w-4 h-4 mr-1.5 ${STYLES.THEME.primary.bg1_text}`}
                           fill="none"
                           stroke="currentColor"
                           viewBox="0 0 24 24"
@@ -499,11 +499,11 @@ export default function SeedPublish() {
                     </div>
                   </div>
                   {/* 文件上传区域 */}
-                  <div className="bg-[#F9FAF9] p-5 rounded-xl border border-[#E0E5E3] hover:border-[#5E8B7E] hover:shadow-md transition-all duration-300 h-full flex flex-col justify-between group">
+                  <div className={`bg-[#F9FAF9] p-5 rounded-xl border ${STYLES.THEME.primary.unselectedHover_border} hover:${STYLES.THEME.primary.bg1_border} hover:shadow-md transition-all duration-300 h-full flex flex-col justify-between group`}>
                     <div>
-                      <label className="flex items-center text-sm font-semibold text-[#3D4D49] mb-3 group-hover:text-[#5E8B7E] transition-colors">
+                      <label className={`flex items-center text-sm font-semibold ${STYLES.THEME.primary.input_text} mb-3 group-hover:${STYLES.THEME.primary.bg1_text} transition-colors`}>
                         <svg
-                          className="w-4 h-4 mr-1.5 text-[#5E8B7E]"
+                          className={`w-4 h-4 mr-1.5 ${STYLES.THEME.primary.bg1_text}`}
                           fill="none"
                           stroke="currentColor"
                           viewBox="0 0 24 24"
@@ -525,13 +525,13 @@ export default function SeedPublish() {
                           className={`border border-dashed rounded-xl p-4 transition-all duration-300 
                           ${
                             fileList.length > 0
-                              ? "bg-[#EFF6F4] border-[#5E8B7E] shadow-sm animate-pulse-once"
+                              ? `bg-[#EFF6F4] ${STYLES.THEME.primary.bg1_border} shadow-sm animate-pulse-once`
                               : "border-[#D0D8D6] bg-white hover:border-[#A2B1AF] hover:shadow-sm"
                           }`}
                         >
-                          <p className="text-sm font-medium text-[#3D4D49] mb-3 flex items-center">
+                          <p className={`text-sm font-medium ${STYLES.THEME.primary.input_text} mb-3 flex items-center`}>
                             <svg
-                              className="w-4 h-4 mr-1.5 text-[#5E8B7E]"
+                              className={`w-4 h-4 mr-1.5 ${STYLES.THEME.primary.bg1_text}`}
                               fill="none"
                               stroke="currentColor"
                               viewBox="0 0 24 24"
@@ -564,24 +564,24 @@ export default function SeedPublish() {
                           </Upload>
                         </div>
                         <div className="flex items-center justify-center">
-                          <div className="h-px bg-[#E0E5E3] flex-grow"></div>
+                          <div className={`h-px ${STYLES.THEME.primary.unselectedHover_bg} flex-grow`}></div>
                           <div className="px-3 text-sm text-[#8CA29F] font-medium">
                             或者
                           </div>
-                          <div className="h-px bg-[#E0E5E3] flex-grow"></div>
+                          <div className={`h-px ${STYLES.THEME.primary.unselectedHover_bg} flex-grow`}></div>
                         </div>
                         {/* 普通文件上传 */}
                         <div
                           className={`border border-dashed rounded-xl p-4 transition-all duration-300 
                           ${
                             normalFileList.length > 0
-                              ? "bg-[#EFF6F4] border-[#5E8B7E] shadow-sm animate-pulse-once"
+                              ? `bg-[#EFF6F4] ${STYLES.THEME.primary.bg1_border} shadow-sm animate-pulse-once`
                               : "border-[#D0D8D6] bg-white hover:border-[#A2B1AF] hover:shadow-sm"
                           }`}
                         >
-                          <p className="text-sm font-medium text-[#3D4D49] mb-3 flex items-center">
+                          <p className={`text-sm font-medium ${STYLES.THEME.primary.input_text} mb-3 flex items-center`}>
                             <svg
-                              className="w-4 h-4 mr-1.5 text-[#5E8B7E]"
+                              className={`w-4 h-4 mr-1.5 ${STYLES.THEME.primary.bg1_text}`}
                               fill="none"
                               stroke="currentColor"
                               viewBox="0 0 24 24"
@@ -639,11 +639,11 @@ export default function SeedPublish() {
                   style={{ animationDelay: "0.1s" }}
                 >
                   {/* 价格 */}
-                  <div className="bg-[#F9FAF9] p-5 rounded-xl border border-[#E0E5E3] hover:border-[#5E8B7E] hover:shadow-md transition-all duration-300 h-full flex flex-col justify-between group">
+                  <div className={`bg-[#F9FAF9] p-5 rounded-xl border ${STYLES.THEME.primary.unselectedHover_border} hover:${STYLES.THEME.primary.bg1_border} hover:shadow-md transition-all duration-300 h-full flex flex-col justify-between group`}>
                     <div>
-                      <label className="flex items-center text-sm font-semibold text-[#3D4D49] mb-3 group-hover:text-[#5E8B7E] transition-colors">
+                      <label className={`flex items-center text-sm font-semibold ${STYLES.THEME.primary.input_text} mb-3 group-hover:${STYLES.THEME.primary.bg1_text} transition-colors`}>
                         <svg
-                          className="w-4 h-4 mr-1.5 text-[#5E8B7E]"
+                          className={`w-4 h-4 mr-1.5 ${STYLES.THEME.primary.bg1_text}`}
                           fill="none"
                           stroke="currentColor"
                           viewBox="0 0 24 24"
@@ -670,7 +670,7 @@ export default function SeedPublish() {
                         className="w-full"
                         placeholder="请输入价格（0表示免费）"
                         addonAfter={
-                          <span className="text-[#5E8B7E] font-medium">
+                          <span className={`${STYLES.THEME.primary.bg1_text} font-medium`}>
                             积分
                           </span>
                         }
@@ -697,11 +697,11 @@ export default function SeedPublish() {
                   </div>
 
                   {/* 分类 */}
-                  <div className="bg-[#F9FAF9] p-5 rounded-xl border border-[#E0E5E3] hover:border-[#5E8B7E] hover:shadow-md transition-all duration-300 h-full flex flex-col justify-between group">
+                  <div className={`bg-[#F9FAF9] p-5 rounded-xl border ${STYLES.THEME.primary.unselectedHover_border} hover:${STYLES.THEME.primary.bg1_border} hover:shadow-md transition-all duration-300 h-full flex flex-col justify-between group`}>
                     <div>
-                      <label className="flex items-center text-sm font-semibold text-[#3D4D49] mb-3 group-hover:text-[#5E8B7E] transition-colors">
+                      <label className={`flex items-center text-sm font-semibold ${STYLES.THEME.primary.input_text} mb-3 group-hover:${STYLES.THEME.primary.bg1_text} transition-colors`}>
                         <svg
-                          className="w-4 h-4 mr-1.5 text-[#5E8B7E]"
+                          className={`w-4 h-4 mr-1.5 ${STYLES.THEME.primary.bg1_text}`}
                           fill="none"
                           stroke="currentColor"
                           viewBox="0 0 24 24"
@@ -726,7 +726,7 @@ export default function SeedPublish() {
                         size="large"
                         classNames={{
                           popup: {
-                            root: "rounded-xl border border-[#E0E5E3] shadow-lg",
+                            root: `rounded-xl border ${STYLES.THEME.primary.unselectedHover_border} shadow-lg`,
                           },
                         }}
                       >
@@ -760,12 +760,12 @@ export default function SeedPublish() {
             </div>
             {/* 标签 */}
             <div
-              className="bg-[#F9FAF9] p-5 rounded-xl border border-[#E0E5E3] hover:border-[#5E8B7E] hover:shadow-md transition-all duration-300 group slide-in-bottom"
+              className={`bg-[#F9FAF9] p-5 rounded-xl border ${STYLES.THEME.primary.unselectedHover_border} hover:${STYLES.THEME.primary.bg1_border} hover:shadow-md transition-all duration-300 group slide-in-bottom`}
               style={{ animationDelay: "0.2s" }}
             >
-              <label className="flex items-center text-sm font-semibold text-[#3D4D49] mb-3 group-hover:text-[#5E8B7E] transition-colors">
+              <label className={`flex items-center text-sm font-semibold ${STYLES.THEME.primary.input_text} mb-3 group-hover:${STYLES.THEME.primary.bg1_text} transition-colors`}>
                 <svg
-                  className="w-4 h-4 mr-1.5 text-[#5E8B7E]"
+                  className={`w-4 h-4 mr-1.5 ${STYLES.THEME.primary.bg1_text}`}
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -783,7 +783,7 @@ export default function SeedPublish() {
                   (最多选择5个)
                 </span>
               </label>
-              <div className="p-4 bg-white rounded-lg border border-[#E0E5E3] mb-4 shadow-sm">
+              <div className={`p-4 bg-white rounded-lg border ${STYLES.THEME.primary.unselectedHover_border} mb-4 shadow-sm`}>
                 <div className="flex flex-wrap gap-2 mb-3">
                   {allTags.map((tag) => (
                     <div
@@ -809,8 +809,8 @@ export default function SeedPublish() {
                       }}
                       className={`cursor-pointer px-3 py-1.5 rounded-full text-sm transition-all duration-300 ${
                         (formData.tags || []).includes(tag)
-                          ? `${BUTTON_STYLES.THEME.primary.bg} text-white shadow-md transform hover:scale-105 hover:shadow-lg`
-                          : "bg-[#F1F4F3] text-[#556B66] hover:bg-[#E6EAE8] hover:shadow-sm hover:translate-y-[-2px]"
+                          ? `${STYLES.THEME.primary.bg} text-white shadow-md transform hover:scale-105 hover:shadow-lg`
+                          : `${STYLES.THEME.primary.unselected_bg} text-[#556B66] hover:bg-[#E6EAE8] hover:shadow-sm hover:translate-y-[-2px]`
                       }`}
                     >
                       {(formData.tags || []).includes(tag) ? (
@@ -840,9 +840,9 @@ export default function SeedPublish() {
               </div>
               <div className="bg-[#EFF6F4] rounded-lg p-4 border border-[#D5E3DE] shadow-sm">
                 <div className="flex items-start">
-                  <div className="flex items-center text-sm font-medium text-[#3D4D49] mr-3 mt-1">
+                  <div className={`flex items-center text-sm font-medium ${STYLES.THEME.primary.input_text} mr-3 mt-1`}>
                     <svg
-                      className="w-4 h-4 mr-1.5 text-[#5E8B7E]"
+                      className={`w-4 h-4 mr-1.5 ${STYLES.THEME.primary.bg1_text}`}
                       fill="none"
                       stroke="currentColor"
                       viewBox="0 0 24 24"
@@ -862,7 +862,7 @@ export default function SeedPublish() {
                       {(formData.tags || []).map((tag) => (
                         <span
                           key={tag}
-                          className={`inline-flex items-center px-3 py-1.5 ${BUTTON_STYLES.THEME.primary.bg} text-white text-sm rounded-full shadow-md transition-all duration-300 hover:shadow-lg hover:translate-y-[-2px]`}
+                          className={`inline-flex items-center px-3 py-1.5 ${STYLES.THEME.primary.bg} text-white text-sm rounded-full shadow-md transition-all duration-300 hover:shadow-lg hover:translate-y-[-2px]`}
                         >
                           {tag}
                           <button
@@ -875,7 +875,7 @@ export default function SeedPublish() {
                                 ),
                               });
                             }}
-                            className="ml-2 bg-white text-[#5E8B7E] rounded-full w-5 h-5 flex items-center justify-center hover:bg-[#F1F4F3] transition-colors"
+                            className={`ml-2 bg-white ${STYLES.THEME.primary.bg1_text} rounded-full w-5 h-5 flex items-center justify-center hover:${STYLES.THEME.primary.unselected_bg} transition-colors`}
                           >
                             ×
                           </button>
@@ -923,12 +923,12 @@ export default function SeedPublish() {
             </div>
             {/* 描述 */}
             <div
-              className="bg-[#F9FAF9] p-5 rounded-xl border border-[#E0E5E3] hover:border-[#5E8B7E] hover:shadow-md transition-all duration-300 group slide-in-bottom"
+              className={`bg-[#F9FAF9] p-5 rounded-xl border ${STYLES.THEME.primary.unselectedHover_border} hover:${STYLES.THEME.primary.bg1_border} hover:shadow-md transition-all duration-300 group slide-in-bottom`}
               style={{ animationDelay: "0.3s" }}
             >
-              <label className="flex items-center text-sm font-semibold text-[#3D4D49] mb-3 group-hover:text-[#5E8B7E] transition-colors">
+              <label className={`flex items-center text-sm font-semibold ${STYLES.THEME.primary.input_text} mb-3 group-hover:${STYLES.THEME.primary.bg1_text} transition-colors`}>
                 <svg
-                  className="w-4 h-4 mr-1.5 text-[#5E8B7E]"
+                  className={`w-4 h-4 mr-1.5 ${STYLES.THEME.primary.bg1_text}`}
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -975,7 +975,7 @@ export default function SeedPublish() {
           {publishSuccess && (
             <div className="mb-6 p-5 bg-[#EFF6F4] text-[#3D6259] rounded-xl border border-[#D5E3DE] shadow-sm animate-fadeIn">
               <div className="flex items-center">
-                <div className="bg-[#5E8B7E] text-white rounded-full w-8 h-8 flex items-center justify-center mr-3 shadow-sm animate-pulse-once">
+                <div className={`${STYLES.THEME.primary.bg1_bg} text-white rounded-full w-8 h-8 flex items-center justify-center mr-3 shadow-sm animate-pulse-once`}>
                   <svg
                     className="w-5 h-5"
                     fill="none"
@@ -998,7 +998,7 @@ export default function SeedPublish() {
             </div>
           )}
           {/* 按钮区域 */}
-          <div className="flex justify-end gap-4 pt-6 border-t border-[#E0E5E3] mt-8">
+          <div className={`flex justify-end gap-4 pt-6 border-t ${STYLES.THEME.primary.unselectedHover_border} mt-8`}>
             <Button
               onClick={() => router.push("/home/seed")}
               className="morandy-gray-button"
@@ -1029,7 +1029,7 @@ export default function SeedPublish() {
               disabled={publishSuccess}
               className={
                 publishSuccess
-                  ? "bg-[#5E8B7E] hover:bg-[#4F7A6F] text-white shadow-lg"
+                  ? `${STYLES.THEME.primary.bg1_bg} ${STYLES.THEME.primary.bg2_bg} text-white shadow-lg`
                   : "morandy-primary-button"
               }
               size="large"

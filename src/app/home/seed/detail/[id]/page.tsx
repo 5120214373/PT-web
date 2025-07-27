@@ -2,7 +2,7 @@
 import React, { useState } from "react";
 import { toast, Toaster } from "react-hot-toast";
 import { useParams, useRouter } from "next/navigation";
-import { BUTTON_STYLES } from "@/constants/buttonStyles";
+import { STYLES } from "@/constants/buttonStyles";
 import Navbar from "@/components/Navbar";
 import CommentSection from "@/components/comment/CommentSection";
 import DownloadBountyButton from "@/components/bounty/DownloadBountyButton";
@@ -179,7 +179,7 @@ export default function SeedDetailPage() {
               <button
                   onClick={handleSendMessage}
 
-                  className={`${BUTTON_STYLES.STANDARD.padding} cursor-pointer ${BUTTON_STYLES.THEME.primary.bg} text-white rounded flex items-center`}
+                  className={`${STYLES.STANDARD.padding} cursor-pointer ${STYLES.THEME.primary.bg} text-white rounded flex items-center`}
               >
                 <svg
                     xmlns="http://www.w3.org/2000/svg"
@@ -288,7 +288,7 @@ export default function SeedDetailPage() {
                 ))}
               </div>
               <button
-                className={`${BUTTON_STYLES.THEME.primary.bg} cursor-pointer text-white rounded-lg shadow-md ${BUTTON_STYLES.THEME.primary.hover} transition-all duration-300 px-4 py-2`}
+                className={`${STYLES.THEME.primary.bg} cursor-pointer text-white rounded-lg shadow-md ${STYLES.THEME.primary.hover} transition-all duration-300 px-4 py-2`}
                 onClick={handleSubmitRating}
               >
                 提交评分

@@ -1,6 +1,6 @@
 import { UserProfile } from "@/types/user";
 import Image from 'next/image';
-import {BUTTON_STYLES} from "@/constants/buttonStyles";
+import {STYLES} from "@/constants/buttonStyles";
 
 // 用户等级标签映射
 const LEVEL_LABELS: Record<number, { label: string; color: string }> = {
@@ -183,7 +183,7 @@ export default function UserProfileCard({
         <div className="space-y-3">
           <button
             type="button"
-            className={`w-full cursor-pointer ${BUTTON_STYLES.THEME.primary.bg} text-white py-3 rounded-lg shadow-md ${BUTTON_STYLES.THEME.primary.hover} transition-all duration-300 flex items-center justify-center`}
+            className={`w-full cursor-pointer ${STYLES.THEME.primary.bg} text-white py-3 rounded-lg shadow-md ${STYLES.THEME.primary.hover} transition-all duration-300 flex items-center justify-center`}
             onClick={onEditClick}
           >
             <svg
@@ -207,7 +207,7 @@ export default function UserProfileCard({
           {onPasswordClick && (
             <button
               type="button"
-              className="w-full cursor-pointer border-2 border-[#5E8B7E] text-[#5E8B7E] bg-white py-3 rounded-lg hover:bg-gray-50 transition-colors flex items-center justify-center"
+              className={`w-full cursor-pointer border-2 ${STYLES.THEME.primary.bg1_border} ${STYLES.THEME.primary.bg1_text} bg-white py-3 rounded-lg hover:bg-gray-50 transition-colors flex items-center justify-center`}
               onClick={onPasswordClick}
             >
               <svg

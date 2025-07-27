@@ -6,7 +6,7 @@ import Image from "next/image";
 import React, { ReactNode, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
-import {BUTTON_STYLES} from "@/constants/buttonStyles";
+import {STYLES} from "@/constants/buttonStyles";
 
 type NavbarProps = {
   children: ReactNode;
@@ -36,7 +36,7 @@ export default function Navbar({ children, name }: NavbarProps) {
   };
   return (
     <div>
-      <nav className={`${BUTTON_STYLES.THEME.primary.bg} shadow-lg px-6 py-4 flex justify-between rounded-lg mb-2`}>
+      <nav className={`${STYLES.THEME.primary.bg} shadow-lg px-6 py-4 flex justify-between rounded-lg mb-2`}>
         <div className="flex gap-4">
           {navItems.map((item) => (
             <Link
@@ -50,7 +50,7 @@ export default function Navbar({ children, name }: NavbarProps) {
               )}
             >
               {name === item.name && (
-                <div className="h-4 w-1 bg-[#FFD700] rounded-full mr-2"></div>
+                <div className={`h-4 w-1 ${STYLES.THEME.primary.navbar_line_bg} rounded-full mr-2`}></div>
               )}
               {item.name}
             </Link>
@@ -99,7 +99,7 @@ export default function Navbar({ children, name }: NavbarProps) {
                 {/* 下拉菜单内容 */}
                 <div className="absolute right-0 mt-2 w-56 rounded-lg shadow-lg bg-white ring-1 ring-black/5 z-20 overflow-hidden">
                   <div className="py-1">
-                    <div className="px-4 py-3 bg-gradient-to-r from-[#5E8B7E]/10 to-[#4F7A6F]/10 border-b border-gray-200">
+                    <div className={`px-4 py-3 bg-gradient-to-r from-${STYLES.THEME.primary.bg1}/10 to-${STYLES.THEME.primary.bg2}/10 border-b border-gray-200`}>
                       <p className="text-sm font-medium text-gray-700">
                         {user.user_name}
                       </p>
@@ -109,11 +109,11 @@ export default function Navbar({ children, name }: NavbarProps) {
                     </div>
                     <Link
                       href="/home/user/profile"
-                      className="block px-4 py-2.5 text-sm text-gray-700 hover:bg-[#5E8B7E]/10 transition-colors flex items-center gap-2"
+                      className={`block px-4 py-2.5 text-sm text-gray-700 hover:${STYLES.THEME.primary.bg1_bg}/10 transition-colors flex items-center gap-2`}
                       onClick={() => setShowDropdown(false)}
                     >
                       <svg
-                        className="w-4 h-4 text-[#5E8B7E]"
+                        className={`w-4 h-4 ${STYLES.THEME.primary.bg1_text}`}
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -155,7 +155,7 @@ export default function Navbar({ children, name }: NavbarProps) {
           </div>
         )}
       </nav>
-      <main className="p-4 bg-[#F6F9F8] rounded-lg">{children}</main>
+      <main className={`p-4 ${STYLES.THEME.primary.main_border_bg} rounded-lg`}>{children}</main>
     </div>
   );
 }

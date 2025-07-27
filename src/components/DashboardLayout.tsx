@@ -11,7 +11,7 @@ import {
   MessageCircle, // 新增
 } from "lucide-react";
 import clsx from "clsx";
-import {BUTTON_STYLES} from "@/constants/buttonStyles";
+import {STYLES} from "@/constants/buttonStyles";
 
 type DashboardLayoutProps = {
   children: ReactNode;
@@ -55,13 +55,13 @@ export default function DashboardLayout({ children, title }: DashboardLayoutProp
       }
     }
   }, []);  return (
-    <div className="flex min-h-screen bg-[#F6F9F8]">
+    <div className={`flex min-h-screen ${STYLES.THEME.primary.main_border_bg}`}>
       {/* Sidebar */}
-      <aside className="w-64 bg-gradient-to-b from-[#5E8B7E] to-[#4F7A6F] text-white rounded-lg shadow-lg m-2 p-4 flex flex-col">
+      <aside className={`w-64 bg-gradient-to-b ${STYLES.THEME.primary.bgColor} text-white rounded-lg shadow-lg m-2 p-4 flex flex-col`}>
         <div className="mb-6 mt-2 flex items-center justify-center">
           <div className="bg-white/15 backdrop-blur-sm p-2 rounded-lg shadow-md">
             <h2 className="text-xl font-bold text-white flex items-center gap-2">
-              <span className="text-[#FFD700]">BT</span>
+              <span className={`${STYLES.THEME.primary.navbar_line_text}`}>BT</span>
               <span>用户中心</span>
             </h2>
           </div>
@@ -81,13 +81,13 @@ export default function DashboardLayout({ children, title }: DashboardLayoutProp
             >
               <div className={clsx(
                 "transition-all duration-300",
-                title === item.label ? "text-[#FFD700]" : "text-white"
+                title === item.label ? `${STYLES.THEME.primary.navbar_line_text}` : "text-white"
               )}>
                 {item.icon}
               </div>
               <span>{item.label}</span>
               {title === item.label && (
-                <div className="ml-auto h-6 w-1 bg-[#FFD700] rounded-full"></div>
+                <div className={`ml-auto h-6 w-1 ${STYLES.THEME.primary.navbar_line_bg} rounded-full`}></div>
               )}
             </Link>
           ))}
@@ -96,7 +96,7 @@ export default function DashboardLayout({ children, title }: DashboardLayoutProp
         <div className="mt-6 pt-4 border-t border-white/20">
           <div className="bg-white/15 rounded-lg p-3 text-sm">
             <div className="flex items-center gap-2 mb-2">
-              <div className="h-2 w-2 bg-[#FFD700] rounded-full animate-pulse"></div>
+              <div className={`h-2 w-2 ${STYLES.THEME.primary.navbar_line_bg} rounded-full animate-pulse`}></div>
               <span className="text-white">用户等级: {userLevel}</span>
             </div>
             <div className="text-xs text-white/80">
@@ -107,9 +107,9 @@ export default function DashboardLayout({ children, title }: DashboardLayoutProp
       </aside>      {/* Main Content */}
       <div className="flex-1 flex flex-col m-2 ml-0">
         {/* Header */}
-        <header className={`${BUTTON_STYLES.THEME.primary.bg} text-white rounded-lg shadow-md p-3 border-b border-[#E0E5E3] flex items-center justify-between`}>
+        <header className={`${STYLES.THEME.primary.bg} text-white rounded-lg shadow-md p-3 border-b ${STYLES.THEME.primary.unselectedHover_border} flex items-center justify-between`}>
           <h1 className="ml-4 text-xl font-bold flex items-center">
-            <div className="h-8 w-1 bg-[#FFD700] rounded-full mr-3 shadow-sm"></div>
+            <div className={`h-8 w-1 ${STYLES.THEME.primary.navbar_line_bg} rounded-full mr-3 shadow-sm`}></div>
             {title}
           </h1>
           <div className="flex items-center gap-2 mr-3">

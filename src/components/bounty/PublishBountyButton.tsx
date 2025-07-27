@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { BUTTON_STYLES } from "@/constants/buttonStyles";
+import { STYLES } from "@/constants/buttonStyles";
 import toast from "react-hot-toast";
 import { categoryMap } from "@/constants/categories";
 import { tagMap } from "@/constants/tags";
@@ -73,7 +73,7 @@ export default function PublishBountyButton({
       {" "}
       <button
         data-testid="publish-bounty-btn"
-        className={`${BUTTON_STYLES.STANDARD.padding} ${BUTTON_STYLES.THEME.primary.bg} cursor-pointer text-white rounded-lg shadow-md ${BUTTON_STYLES.THEME.primary.hover} transition-all duration-300 px-4 py-2 ${className}`}
+        className={`${STYLES.STANDARD.padding} ${STYLES.THEME.primary.bg} cursor-pointer text-white rounded-lg shadow-md ${STYLES.THEME.primary.hover} transition-all duration-300 px-4 py-2 ${className}`}
         onClick={openModal}
       >
         <span className="flex items-center gap-1.5">
@@ -86,15 +86,15 @@ export default function PublishBountyButton({
           className="fixed inset-0 flex items-center justify-center z-50 overflow-y-auto pt-10 pb-10"
           style={{ background: "rgba(0,0,0,0.5)" }}
         >
-          <div className="bg-white p-8 rounded-2xl shadow-xl w-[550px] max-h-[90vh] overflow-y-auto border border-[#E0E5E3]">
+          <div className={`bg-white p-8 rounded-2xl shadow-xl w-[550px] max-h-[90vh] overflow-y-auto border ${STYLES.THEME.primary.unselectedHover_border}`}>
             <div className="flex justify-between items-center mb-5 border-b pb-3">
-              <h2 className="text-2xl font-bold text-[#3D4D49] flex items-center">
-                <div className="h-6 w-1 bg-gradient-to-b from-[#5E8B7E] to-[#4F7A6F] rounded-full mr-3 shadow-sm"></div>
+              <h2 className={`text-2xl font-bold ${STYLES.THEME.primary.input_text} flex items-center`}>
+                <div className={`h-6 w-1 bg-gradient-to-b ${STYLES.THEME.primary.bgColor} rounded-full mr-3 shadow-sm`}></div>
                 发布悬赏
               </h2>
               <button
                 onClick={closeModal}
-                className="text-[#6B7C79] cursor-pointer hover:text-[#3D4D49] transition-colors p-1 rounded-full hover:bg-[#F1F4F3]"
+                className={`text-[#6B7C79] cursor-pointer hover:${STYLES.THEME.primary.input_text} transition-colors p-1 rounded-full hover:${STYLES.THEME.primary.unselected_bg}`}
               >
                 <X size={20} />
               </button>
@@ -102,13 +102,13 @@ export default function PublishBountyButton({
 
             {/* 资源标题 */}
             <div className="mb-5">
-              <label className="block mb-2 font-medium text-[#3D4D49] flex items-center">
-                <FileText size={16} className="mr-1.5 text-[#5E8B7E]" />
+              <label className={`block mb-2 font-medium ${STYLES.THEME.primary.input_text} flex items-center`}>
+                <FileText size={16} className={`mr-1.5 ${STYLES.THEME.primary.bg1_text}`} />
                 资源标题 <span className="text-red-500 ml-1">*</span>
               </label>
               <input
                 type="text"
-                className="border border-[#E0E5E3] p-3 w-full rounded-lg focus:outline-none focus:ring-2 focus:ring-[#5E8B7E] transition shadow-sm bg-[#F9FAF9]"
+                className={`border ${STYLES.THEME.primary.unselectedHover_border} p-3 w-full rounded-lg focus:outline-none focus:ring-2 focus:ring-${STYLES.THEME.primary.bg1} transition shadow-sm bg-[#F9FAF9]`}
                 placeholder="请输入您想要的资源标题"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
@@ -117,12 +117,12 @@ export default function PublishBountyButton({
 
             {/* 分类选择 */}
             <div className="mb-5">
-              <label className="block mb-2 font-medium text-[#3D4D49] flex items-center">
-                <Tag size={16} className="mr-1.5 text-[#5E8B7E]" />
+              <label className={`block mb-2 font-medium ${STYLES.THEME.primary.input_text} flex items-center`}>
+                <Tag size={16} className={`mr-1.5 ${STYLES.THEME.primary.bg1_text}`} />
                 分类 <span className="text-red-500 ml-1">*</span>
               </label>
               <select
-                className="border border-[#E0E5E3] p-3 w-full rounded-lg focus:outline-none focus:ring-2 focus:ring-[#5E8B7E] transition shadow-sm bg-[#F9FAF9]"
+                className={`border ${STYLES.THEME.primary.unselectedHover_border} p-3 w-full rounded-lg focus:outline-none focus:ring-2 focus:ring-${STYLES.THEME.primary.bg1} transition shadow-sm bg-[#F9FAF9]`}
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
               >
@@ -137,20 +137,20 @@ export default function PublishBountyButton({
 
             {/* 标签选择 */}
             <div className="mb-5">
-              <label className="block mb-2 font-medium text-[#3D4D49] flex items-center">
-                <Tag size={16} className="mr-1.5 text-[#5E8B7E]" />
+              <label className={`block mb-2 font-medium ${STYLES.THEME.primary.input_text} flex items-center`}>
+                <Tag size={16} className={`mr-1.5 ${STYLES.THEME.primary.bg1_text}`} />
                 标签{" "}
                 <span className="text-[#8CA29F] text-sm ml-1">(最多5个)</span>
               </label>
-              <div className="flex flex-wrap gap-2 mt-1 bg-[#F9FAF9] p-3 rounded-lg border border-[#E0E5E3]">
+              <div className={`flex flex-wrap gap-2 mt-1 bg-[#F9FAF9] p-3 rounded-lg border ${STYLES.THEME.primary.unselectedHover_border}`}>
                 {Object.entries(tagMap).map(([id, name]) => (
                   <div
                     key={id}
                     onClick={() => toggleTag(id)}
                     className={`px-3 py-1.5 rounded-full text-sm cursor-pointer transition duration-200 shadow-sm ${
                       selectedTags.includes(id)
-                        ? `${BUTTON_STYLES.THEME.primary.bg} text-white`
-                        : "bg-[#F1F4F3] text-[#556B66] hover:bg-[#E0E5E3]"
+                        ? `${STYLES.THEME.primary.bg} text-white`
+                        : `${STYLES.THEME.primary.unselected_bg} text-[#556B66] hover:${STYLES.THEME.primary.unselectedHover_bg}`
                     }`}
                   >
                     {name}
@@ -161,14 +161,14 @@ export default function PublishBountyButton({
 
             {/* 悬赏金额 */}
             <div className="mb-5">
-              <label className="block mb-2 font-medium text-[#3D4D49] flex items-center">
-                <Coins size={16} className="mr-1.5 text-[#5E8B7E]" />
+              <label className={`block mb-2 font-medium ${STYLES.THEME.primary.input_text} flex items-center`}>
+                <Coins size={16} className={`mr-1.5 ${STYLES.THEME.primary.bg1_text}`} />
                 悬赏金额 <span className="text-red-500 ml-1">*</span>
               </label>
               <div className="relative">
                 <input
                   type="number"
-                  className="border border-[#E0E5E3] p-3 w-full rounded-lg focus:outline-none focus:ring-2 focus:ring-[#5E8B7E] transition shadow-sm bg-[#F9FAF9]"
+                  className={`border ${STYLES.THEME.primary.unselectedHover_border} p-3 w-full rounded-lg focus:outline-none focus:ring-2 focus:ring-${STYLES.THEME.primary.bg1} transition shadow-sm bg-[#F9FAF9]`}
                   placeholder="请输入悬赏金额"
                   value={amount}
                   onChange={(e) => setAmount(e.target.value)}
@@ -182,12 +182,12 @@ export default function PublishBountyButton({
 
             {/* 资源描述 */}
             <div className="mb-6">
-              <label className="block mb-2 font-medium text-[#3D4D49] flex items-center">
-                <HelpCircle size={16} className="mr-1.5 text-[#5E8B7E]" />
+              <label className={`block mb-2 font-medium ${STYLES.THEME.primary.input_text} flex items-center`}>
+                <HelpCircle size={16} className={`mr-1.5 ${STYLES.THEME.primary.bg1_text}`} />
                 资源描述
               </label>
               <textarea
-                className="border border-[#E0E5E3] p-3 w-full rounded-lg focus:outline-none focus:ring-2 focus:ring-[#5E8B7E] transition shadow-sm bg-[#F9FAF9]"
+                className={`border ${STYLES.THEME.primary.unselectedHover_border} p-3 w-full rounded-lg focus:outline-none focus:ring-2 focus:ring-${STYLES.THEME.primary.bg1} transition shadow-sm bg-[#F9FAF9]`}
                 placeholder="请详细描述您需要的资源，如资源版本、清晰度、字幕要求等"
                 value={desc}
                 onChange={(e) => setDesc(e.target.value)}
@@ -196,17 +196,17 @@ export default function PublishBountyButton({
             </div>
 
             {/* 操作按钮 */}
-            <div className="flex justify-end space-x-3 pt-4 border-t border-[#E0E5E3]">
+            <div className={`flex justify-end space-x-3 pt-4 border-t ${STYLES.THEME.primary.unselectedHover_border}`}>
               <button
                 onClick={closeModal}
-                className="px-5 py-2 bg-[#F1F4F3] text-[#556B66] cursor-pointer rounded-lg hover:bg-[#E0E5E3] transition duration-200 shadow-sm"
+                className={`px-5 py-2 ${STYLES.THEME.primary.unselected_bg} text-[#556B66] cursor-pointer rounded-lg hover:${STYLES.THEME.primary.unselectedHover_bg} transition duration-200 shadow-sm`}
                 disabled={ publishBountyMutation.isPending}
               >
                 取消
               </button>
               <button
                 onClick={handlePublish}
-                className={`px-5 py-2 ${BUTTON_STYLES.THEME.primary.bg} text-white cursor-pointer rounded-lg ${BUTTON_STYLES.THEME.primary.hoverColor} transition duration-200 shadow-md flex items-center gap-2 ${
+                className={`px-5 py-2 ${STYLES.THEME.primary.bg} text-white cursor-pointer rounded-lg ${STYLES.THEME.primary.hoverColor} transition duration-200 shadow-md flex items-center gap-2 ${
                   !title || !amount || !category || publishBountyMutation.isPending
                     ? "opacity-50 cursor-not-allowed"
                     : ""

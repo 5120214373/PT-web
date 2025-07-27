@@ -3,7 +3,7 @@ import { toast } from "react-hot-toast";
 import { useDebounceFn } from "@/hooks/useDebounceFn";
 import { Upload, Button } from "antd";
 import { UploadOutlined } from "@ant-design/icons";
-import { BUTTON_STYLES } from "@/constants/buttonStyles";
+import { STYLES } from "@/constants/buttonStyles";
 import { FileUp, X, Check } from "lucide-react";
 import { useBounty } from "@/hooks/useBounty";
 
@@ -18,9 +18,9 @@ interface SubmitSeedButtonProps {
 export default function SubmitSeedButton({
   bountyId,
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  bgColor = BUTTON_STYLES.COLORS.primary.bg, // 接收但不使用该参数
+  bgColor = STYLES.COLORS.primary.bg, // 接收但不使用该参数
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  hoverColor = BUTTON_STYLES.COLORS.primary.hover, // 接收但不使用该参数
+  hoverColor = STYLES.COLORS.primary.hover, // 接收但不使用该参数
   onSuccess,
   className = '',
 }: SubmitSeedButtonProps) {
@@ -68,7 +68,7 @@ export default function SubmitSeedButton({
     <>
       <button
         onClick={debouncedOpenSeedModal}
-        className={` ${BUTTON_STYLES.THEME.primary.bg} cursor-pointer text-white rounded-lg shadow-md ${BUTTON_STYLES.THEME.primary.hover} transition-all duration-300 px-4 py-2 ${className}`}
+        className={` ${STYLES.THEME.primary.bg} cursor-pointer text-white rounded-lg shadow-md ${STYLES.THEME.primary.hover} transition-all duration-300 px-4 py-2 ${className}`}
       >
         <span className="flex items-center justify-center gap-1.5">
           <FileUp size={16} />
@@ -82,22 +82,21 @@ export default function SubmitSeedButton({
           className="fixed inset-0 flex items-center justify-center z-50"
           style={{ background: "rgba(0,0,0,0.5)" }}
         >
-          <div className="bg-white p-6 rounded-2xl shadow-lg w-96 border border-[#E0E5E3]">
-            <div className="flex justify-between items-center mb-4 pb-2 border-b border-[#E0E5E3]">
-              <h2 className="text-lg font-bold text-[#3D4D49] flex items-center">
-                <div className="h-5 w-1 bg-gradient-to-b from-[#5E8B7E] to-[#4F7A6F] rounded-full mr-2 shadow-sm"></div>
+          <div className={`bg-white p-6 rounded-2xl shadow-lg w-96 border ${STYLES.THEME.primary.unselectedHover_border}`}>
+            <div className={`flex justify-between items-center mb-4 pb-2 border-b ${STYLES.THEME.primary.unselectedHover_border}`}>
+              <h2 className={`text-lg font-bold ${STYLES.THEME.primary.input_text} flex items-center`}>
+                <div className={`h-5 w-1 bg-gradient-to-b ${STYLES.THEME.primary.bgColor} rounded-full mr-2 shadow-sm`}></div>
                 提交种子
               </h2>
               <button 
                 onClick={debouncedCloseSeedModal} 
-                className="text-[#6B7C79]  cursor-pointer hover:text-[#3D4D49] transition-colors p-1 rounded-full hover:bg-[#F1F4F3]"
+                className={`text-[#6B7C79]  cursor-pointer hover:${STYLES.THEME.primary.input_text} transition-colors p-1 rounded-full hover:${STYLES.THEME.primary.unselected_bg}`}
                 disabled={submitSeedMutation.isPending}
               >
                 <X size={18} />
               </button>
             </div>
-            
-            <div className="bg-[#F9FAF9] p-4 rounded-lg border border-[#E0E5E3] mb-5">
+            <div className={`bg-[#F9FAF9] p-4 rounded-lg border ${STYLES.THEME.primary.unselectedHover_border} mb-5`}>
               <Upload
                 beforeUpload={beforeUpload}
                 accept=".torrent"
@@ -130,14 +129,14 @@ export default function SubmitSeedButton({
             <div className="flex justify-end space-x-3">
               <button
                 onClick={debouncedCloseSeedModal}
-                className="px-4 py-2  cursor-pointer bg-[#F1F4F3] text-[#556B66] rounded-lg hover:bg-[#E0E5E3] transition-colors shadow-sm"
+                className={`px-4 py-2  cursor-pointer ${STYLES.THEME.primary.unselected_bg} text-[#556B66] rounded-lg hover:${STYLES.THEME.primary.unselectedHover_bg} transition-colors shadow-sm`}
                 disabled={ submitSeedMutation.isPending}
               >
                 取消
               </button>
               <button
                 onClick={debouncedHandleSubmitSeed}
-                className={`px-4 py-2 ${BUTTON_STYLES.THEME.primary.bg} text-white rounded-lg ${BUTTON_STYLES.THEME.primary.hoverColor} transition-colors shadow-md flex items-center gap-1.5 ${
+                className={`px-4 py-2 ${STYLES.THEME.primary.bg} text-white rounded-lg ${STYLES.THEME.primary.hoverColor} transition-colors shadow-md flex items-center gap-1.5 ${
                   (!seedFile ||  submitSeedMutation.isPending) ? 'opacity-50 cursor-not-allowed' : ''
                 }`}
                 disabled={!seedFile ||  submitSeedMutation.isPending}
