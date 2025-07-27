@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import toast, { Toaster } from "react-hot-toast";
+import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
 import { useUserStore } from "@/store/user";
 import { useEventDebounce } from "@/hooks/useEventDebounce";
@@ -44,7 +44,6 @@ export default function LoginPage() {
 
   return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-gray-100 dark:bg-gray-900 p-4">
-        <Toaster />
         <form
           onSubmit={debouncedHandleSubmit}
           className="bg-white dark:bg-gray-800 shadow-md rounded-2xl p-8 w-full max-w-md space-y-6"

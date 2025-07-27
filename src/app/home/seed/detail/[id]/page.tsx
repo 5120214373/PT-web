@@ -1,6 +1,6 @@
 "use client";
 import React, { useState } from "react";
-import { toast, Toaster } from "react-hot-toast";
+import { toast } from "react-hot-toast";
 import { useParams, useRouter } from "next/navigation";
 import { STYLES } from "@/constants/buttonStyles";
 import Navbar from "@/components/Navbar";
@@ -97,7 +97,6 @@ export default function SeedDetailPage() {
   if (isLoading) {
     return (
       <Navbar name="种子详情">
-        <Toaster position="top-center" />
         <div className="bg-white rounded-lg shadow p-6 text-center">
           加载中...
         </div>
@@ -108,7 +107,6 @@ export default function SeedDetailPage() {
   if (isError || !seedDetail) {
     return (
       <Navbar name="种子中心">
-        <Toaster position="top-center" />
         <div className="bg-white rounded-lg shadow p-6 text-center">
           未找到种子信息
           <div className="mt-3">
@@ -126,7 +124,6 @@ export default function SeedDetailPage() {
 
   return (
     <Navbar name="种子中心">
-      <Toaster position="top-center" />
       <div className="bg-white rounded-lg shadow p-6">
         {/* 种子标题区域 */}
         <div className="mb-6 pb-4">

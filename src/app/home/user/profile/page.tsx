@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { toast, Toaster } from "react-hot-toast";
+import { toast } from "react-hot-toast";
 import DashboardLayout from "@/components/DashboardLayout";
 import Navbar from "@/components/Navbar";
 import UserProfileCard from "@/components/user/UserProfileCard";
@@ -98,7 +98,6 @@ export default function ProfilePage() {
 
   return (
     <Navbar name="个人中心">
-      <Toaster position="top-center" />
       <DashboardLayout title="我的资料">
         {isLoading ? (
           <div className="flex justify-center items-center h-64">

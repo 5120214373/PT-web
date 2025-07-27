@@ -1,7 +1,6 @@
 "use client";
 
 import Navbar from "@/components/Navbar";
-import { Toaster } from "react-hot-toast";
 import AppendBountyButton from "@/components/bounty/AppendBountyButton";
 import SubmitSeedButton from "@/components/bounty/SubmitSeedButton";
 import PublishBountyButton from "@/components/bounty/PublishBountyButton";
@@ -36,7 +35,6 @@ export default function BountyPage() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-[#F7FAF9] to-[#EFF6F4]">
       <Navbar name="资源悬赏">
-        <Toaster />
         <div className="mb-6 flex justify-between items-center">
           <h1 className={`text-2xl font-bold ${STYLES.THEME.primary.input_text} flex items-center`}>
             <div className={`h-8 w-1.5 bg-gradient-to-b ${STYLES.THEME.primary.bgColor} rounded-full mr-3 shadow-sm`}></div>

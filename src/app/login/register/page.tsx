@@ -3,7 +3,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import toast, { Toaster } from "react-hot-toast";
+import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
 import { useEventDebounce } from "@/hooks/useEventDebounce";
 import { useAuth } from "@/hooks/useAuth";
@@ -68,7 +68,6 @@ export default function RegisterPage() {
   }, [countdown]);
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-50 to-teal-50 p-6">
-      <Toaster position="top-center" />
       <div className="w-full max-w-md bg-white rounded-2xl shadow-lg overflow-hidden">
         <div className="bg-gradient-to-r from-teal-600 to-teal-500 py-4 px-6 text-white">
           <h1 className="text-2xl font-bold text-center">创建新账号</h1>

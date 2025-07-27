@@ -1,7 +1,6 @@
 // pages/dashboard/review.tsx
 "use client";
 import { useState } from "react";
-import { Toaster } from "react-hot-toast";
 import DashboardLayout from "@/components/DashboardLayout";
 import Navbar from "@/components/Navbar";
 import DownloadBountyButton from "@/components/bounty/DownloadBountyButton";
@@ -54,7 +53,6 @@ export function ResourceReviewPage() {
       <DashboardLayout title="资源审核">
         <div className="bg-white rounded-xl shadow p-6">
           <h2 className="text-xl font-semibold mb-4">资源审核</h2>
-          <Toaster position="top-center" />
           {loading && <div className="text-center py-4">处理中...</div>}
           {reviews.length === 0 && !loading && (
             <div className="text-gray-400 text-center py-10">

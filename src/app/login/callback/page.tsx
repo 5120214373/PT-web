@@ -3,7 +3,7 @@
 
 // import { useEffect, useState } from "react";
 // import Image from "next/image";
-// import toast, { Toaster } from "react-hot-toast";
+// import toast from "react-hot-toast";
 // import { handleGetCode1, resetPassword } from "@/api/login";
 // import { useEventDebounce } from "@/hooks/useEventDebounce";
 
@@ -74,7 +74,6 @@
 
 //   return (
 //     <div className="min-h-screen flex items-center justify-center bg-gray-50 p-6">
-//       <Toaster />
 //       <div className="w-full max-w-md p-8 bg-white rounded-2xl shadow-lg">
 //         <Image
 //           src="/RadioKing.png"

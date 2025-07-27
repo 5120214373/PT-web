@@ -2,7 +2,6 @@
 
 import Navbar from "@/components/Navbar";
 import DashboardLayout from "@/components/DashboardLayout";
-import { Toaster } from "react-hot-toast";
 import DownloadBountyButton from "@/components/bounty/DownloadBountyButton";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import { useArbitration } from "@/hooks/useArbitration";
@@ -33,7 +32,6 @@ export function ArbitrationPage() {
   return (
     <Navbar name="个人中心">
       <DashboardLayout title="仲裁管理">
-        <Toaster />
         <div className="bg-white rounded-xl shadow p-6">
           <h2 className="text-lg font-bold mb-4">仲裁管理</h2>
           {bounties.length === 0 ? (

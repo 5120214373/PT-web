@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import DashboardLayout from "@/components/DashboardLayout";
-import toast, { Toaster } from "react-hot-toast";
+import toast from "react-hot-toast";
 import Navbar from "@/components/Navbar";
 import { useDebounceFn } from "@/hooks/useDebounceFn";
 import AppendBountyButton from "@/components/bounty/AppendBountyButton";
@@ -111,7 +111,6 @@ export default function MyBountiesPage() {
     <Navbar name="个人中心">
       <DashboardLayout title="我的悬赏">
         <div className="bg-white rounded-xl shadow p-6">
-          <Toaster position="top-center" />
           {/* 选项卡 */}
           <div className="mb-4 flex border-b">
             <button
