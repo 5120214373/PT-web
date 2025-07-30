@@ -1,11 +1,8 @@
 "use client";
 
-import Navbar from "@/components/Navbar";
-import DashboardLayout from "@/components/DashboardLayout";
-import DownloadBountyButton from "@/components/bounty/DownloadBountyButton";
-import ProtectedRoute from "@/components/ProtectedRoute";
+import { Navbar, DashboardLayout, DownloadBountyButton, ProtectedRoute} from "@/components";
 import { useArbitration } from "@/hooks/useArbitration";
-import {STYLES} from "@/constants/buttonStyles";
+import {STYLES} from "@/constants";
 export function ArbitrationPage() {
   const { 
     useArbitrationBounties,

@@ -1,9 +1,7 @@
 // ... existing code ...
 import React, { useState } from "react";
 import { Comment, CommentReply } from "@/types/comment";
-import CommentForm from "./CommentForm";
-import TimeAgo from "./TimeAgo";
-import UserAvatar from "@/components/user/UserAvatar";
+import {UserAvatar,CommentForm, TimeAgo} from "@/components";
 import toast from "react-hot-toast"; // 导入 toast 提示
 
 interface CommentItemProps {

@@ -6,7 +6,7 @@ import Image from "next/image";
 import React, { ReactNode, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
-import {STYLES} from "@/constants/buttonStyles";
+import {STYLES} from "@/constants";
 
 type NavbarProps = {
   children: ReactNode;

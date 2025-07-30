@@ -1,15 +1,33 @@
 "use client";
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import Navbar from "@/components/Navbar";
+import Masonry from "react-masonry-css";
+import {Navbar} from "@/components";
 import { useRouter } from "next/navigation";
 import { SeedListItem } from "@/types/seed";
-import { tagMap } from "@/constants/tags";
-import { categoryMap } from "@/constants/categories";
+import { tagMap ,categoryMap,STYLES} from "@/constants";
+import { Category } from '@/types/constant';
 import { message } from "antd";
 import { useSeed,SeedRecord } from "@/hooks/useSeed";
-import {STYLES} from "@/constants/buttonStyles";
+import { useSeedListStore } from "@/store/seedListStore";
 export default function SeedCenter() {
   const router = useRouter();
+  const {
+    searchTerm,
+    currentCategory,
+    selectedTags,
+    totalCount,
+    scrollPosition,
+    setSearchTerm,
+    setCurrentCategory,
+    setSelectedTags,
+    setTotalCount,
+    setScrollPosition,
+    toggleTag,
+  } = useSeedListStore();
+  
+  // 滚动容器引用
+  const containerRef = useRef<HTMLDivElement>(null);
+  
   // 处理发布按钮点击
   const handlePublishClick = () => {
     router.push("/home/seed/publish");
@@ -18,19 +36,14 @@ export default function SeedCenter() {
   const handleSeedClick = (seedId: number) => {
     router.push(`/home/seed/detail/${seedId}`);
   };
-  // 分类、标签、关键词状态
-  const [currentCategory, setCurrentCategory] = useState("全部");
-  const [selectedTags, setSelectedTags] = useState<string[]>([]);
-  const [searchTerm, setSearchTerm] = useState("");
   // 种子列表数据
   const [seedItems, setSeedItems] = useState<SeedListItem[]>([]);
-  const [totalCount, setTotalCount] = useState(0);
   const pageSize = 2;
   // 分类和标签列表
   const allTags = Object.values(tagMap);
   const categories = Object.keys(categoryMap);
 
-  // 滚动与加载相关
+  // 无限滚动与加载相关
   const loaderRef = useRef<HTMLDivElement>(null);
   const { useRecommendSeeds, useSeedSearch, useSeedList } = useSeed();
   // 推荐种子
@@ -145,6 +158,7 @@ export default function SeedCenter() {
     isRecommendedLoading,
     refetchRecommendedSeeds,
     currentCategory,
+    setTotalCount,
   ]);
 
   // 更新为搜索结果
@@ -156,7 +170,7 @@ export default function SeedCenter() {
       const lastPage = searchResults.pages[searchResults.pages.length - 1];
       setTotalCount(lastPage.totalItems || 0);
     }
-  }, [searchTerm, searchResults]);
+  }, [searchTerm, searchResults, setTotalCount]);
 
   // 更新为分类和标签筛选结果
   useEffect(() => {
@@ -168,31 +182,64 @@ export default function SeedCenter() {
       const lastPage = filteredSeedList.pages[filteredSeedList.pages.length - 1];
       setTotalCount(lastPage.totalItems || 0);
     }
-  }, [filteredSeedList, selectedTags, currentCategory]);
+  }, [filteredSeedList, selectedTags, currentCategory, setTotalCount]);
 
   // 处理标签点击
   const toggleSelection = (tag: string) => {
-    if (selectedTags.includes(tag)) {
-      setSelectedTags(selectedTags.filter((i) => i !== tag));
-    } else {
-      if (selectedTags.length >= 5) {
-        message.warning("最多只能选择5个标签");
-        return;
-      }
-      setSelectedTags([...selectedTags, tag]);
+    const success = toggleTag(tag);
+    if (!success) {
+      message.warning("最多只能选择5个标签");
     }
   };
   // 处理分类点击
   const handleCategoryClick = (category: string) => {
-    setCurrentCategory(category);
+    setCurrentCategory(category as Category);
     if (category === "全部") {
       setSelectedTags([]);
     }
   };
+  
+  // 保存滚动位置
+  const saveScrollPosition = useCallback(() => {
+    if (containerRef.current) {
+      setScrollPosition(containerRef.current.scrollTop);
+    }
+  }, [setScrollPosition]);
+  
+  // 恢复滚动位置
+  useEffect(() => {
+    if (containerRef.current && scrollPosition > 0) {
+      containerRef.current.scrollTop = scrollPosition;
+    }
+  }, [scrollPosition]);
+  
+  // 监听滚动事件并保存位置
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+    
+    const handleScroll = () => {
+      saveScrollPosition();
+    };
+    
+    container.addEventListener('scroll', handleScroll);
+    return () => {
+      container.removeEventListener('scroll', handleScroll);
+      // 组件卸载时也保存一次滚动位置
+      saveScrollPosition();
+    };
+  }, [saveScrollPosition]);
+  
+  // 页面卸载前保存滚动位置
+  useEffect(() => {
+    return () => {
+      saveScrollPosition();
+    };
+  }, [saveScrollPosition]);
 
   return (
     <Navbar name="种子中心">
-      <div className="bg-white rounded-lg shadow p-6">
+      <div ref={containerRef} className="bg-white rounded-lg shadow p-6 h-full overflow-y-auto">
         <div className="flex justify-between items-center mb-6">
           <h1 className="text-2xl font-bold text-teal-700">种子搜索</h1>
           <button
@@ -343,18 +390,26 @@ export default function SeedCenter() {
             )}
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
+          <Masonry
+            breakpointCols={{
+              default: 3,
+              1100: 2,
+              700: 1
+            }}
+            className="flex w-auto -ml-4"
+            columnClassName="pl-4 bg-clip-padding"
+          >
             {seedItems.map((item) => (
               <div
                 key={item.id}
-                className="bg-white border border-gray-200 rounded-lg overflow-hidden shadow-sm hover:shadow-md hover:border-teal-300 transition-all transform hover:-translate-y-1 cursor-pointer"
+                className="bg-white border border-gray-200 rounded-lg overflow-hidden shadow-sm hover:shadow-md hover:border-teal-300 transition-all transform hover:-translate-y-1 cursor-pointer mb-4"
                 onClick={() => handleSeedClick(item.id)}
               >
                 <div className="p-4">
                   <div className="flex justify-between items-start mb-2">
                     <span
                       className={`px-2 py-1 rounded-full text-xs font-medium ${
-                        item.status === "可用"
+                        item.status === "normal"
                           ? "bg-green-100 text-green-800"
                           : "bg-red-100 text-red-800"
                       }`}
@@ -368,7 +423,7 @@ export default function SeedCenter() {
                   </h3>
 
                   {item.description && (
-                    <p className="text-sm text-gray-500 mb-3 line-clamp-2">
+                    <p className="text-sm text-gray-500 mb-3">
                       {item.description}
                     </p>
                   )}
@@ -443,7 +498,7 @@ export default function SeedCenter() {
                 </div>
               </div>
             ))}
-          </div>
+          </Masonry>
         )}
         <div
           ref={loaderRef}

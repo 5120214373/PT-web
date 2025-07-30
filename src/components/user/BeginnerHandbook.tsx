@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from 'react';
-import {STYLES} from "@/constants/buttonStyles";
+import {STYLES} from "@/constants";
 
 interface HandbookSection {
     title: string;

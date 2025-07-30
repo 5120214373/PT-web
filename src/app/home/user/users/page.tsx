@@ -3,9 +3,7 @@
 import { useState } from "react";
 import { Table, Button, Select, Modal } from "antd";
 import type { ColumnsType } from "antd/es/table";
-import Navbar from "@/components/Navbar";
-import DashboardLayout from "@/components/DashboardLayout";
-import ProtectedRoute from "@/components/ProtectedRoute";
+import { Navbar, DashboardLayout, ProtectedRoute} from "@/components";
 import { useAdmin } from "@/hooks/useAdmin";
 import { UserItem, ReportItem } from "@/apinew/adminApi";
 

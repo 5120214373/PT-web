@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useDebounceFn } from "@/hooks/useDebounceFn";
-import { STYLES } from "@/constants/buttonStyles";
+import { STYLES } from "@/constants";
 import { X, Check, Coins } from "lucide-react";
 import { useBounty } from "@/hooks/useBounty";
 

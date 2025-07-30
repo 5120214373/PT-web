@@ -1,8 +1,6 @@
 import React, { useState } from "react";
-import { STYLES } from "@/constants/buttonStyles";
+import { STYLES,categoryMap,tagMap } from "@/constants";
 import toast from "react-hot-toast";
-import { categoryMap } from "@/constants/categories";
-import { tagMap } from "@/constants/tags";
 import { Coins, X, Tag, FileText, HelpCircle } from "lucide-react";
 import { useBounty } from "@/hooks/useBounty";
 

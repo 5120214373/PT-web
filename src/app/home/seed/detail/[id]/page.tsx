@@ -2,10 +2,8 @@
 import React, { useState } from "react";
 import { toast } from "react-hot-toast";
 import { useParams, useRouter } from "next/navigation";
-import { STYLES } from "@/constants/buttonStyles";
-import Navbar from "@/components/Navbar";
-import CommentSection from "@/components/comment/CommentSection";
-import DownloadBountyButton from "@/components/bounty/DownloadBountyButton";
+import { STYLES } from "@/constants";
+import { Navbar, CommentSection, DownloadBountyButton } from "@/components";
 import { useSeed } from "@/hooks/useSeed";
 import { getConversations } from "@/api/message";
 import { Conversation } from "@/types/message";
@@ -17,7 +15,6 @@ export default function SeedDetailPage() {
   const [rating, setRating] = useState(0);
   const [hoverRating, setHoverRating] = useState(0);
   
-  // 使用useSeed hook
   const { useSeedDetail, rateSeedMutation, useMagnetLink } = useSeed();
   const { data: seedDetail, isLoading, isError, refetch } = useSeedDetail(seedId ? Number(seedId) : 0);
   const { data: magnetLink } = useMagnetLink(seedId ? Number(seedId) : undefined);
@@ -46,12 +43,9 @@ export default function SeedDetailPage() {
               duration: 2000,
               icon: '⭐',
             });
-            
-            // 刷新数据
             refetch();
           },
-          onError: (error) => {
-            console.error("评分失败:", error);
+          onError: () => {
             toast.error("评分失败");
           }
         }
@@ -175,7 +169,6 @@ export default function SeedDetailPage() {
               <DownloadBountyButton id={seedDetail.torrentId}/>
               <button
                   onClick={handleSendMessage}
-
                   className={`${STYLES.STANDARD.padding} cursor-pointer ${STYLES.THEME.primary.bg} text-white rounded flex items-center`}
               >
                 <svg
@@ -202,24 +195,6 @@ export default function SeedDetailPage() {
           <h2 className="text-lg font-semibold mb-4 text-gray-700 pb-2">
             种子信息
           </h2>
-
-          {/* 标签展示区域 */}
-          {seedDetail.tags && seedDetail.tags.length > 0 && (
-            <div className="mb-4 pb-4 border-b border-gray-200">
-              <div className="text-sm text-gray-500 mb-2">标签</div>
-              <div className="flex flex-wrap gap-2">
-                {seedDetail.tags.map((tag, index) => (
-                  <span
-                    key={index}
-                    className="px-3 py-1 bg-teal-50 text-teal-600 rounded-full text-sm border border-teal-200"
-                  >
-                    {tag}
-                  </span>
-                ))}
-              </div>
-            </div>
-          )}
-
           <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
             <div className="bg-white p-3 rounded-md shadow-sm flex flex-col justify-between transition-all hover:shadow-md">
               <div className="text-sm text-gray-500 mb-1">大小</div>

@@ -1,6 +1,6 @@
 import { UserProfile } from "@/types/user";
 import Image from 'next/image';
-import {STYLES} from "@/constants/buttonStyles";
+import {STYLES} from "@/constants";
 
 // 用户等级标签映射
 const LEVEL_LABELS: Record<number, { label: string; color: string }> = {

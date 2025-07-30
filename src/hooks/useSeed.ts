@@ -1,8 +1,7 @@
 import { useMutation, useQuery, useQueryClient, useInfiniteQuery } from "@tanstack/react-query";
 import { seedApi } from "@/apinew/seedApi"; 
-import type { publishSeedData, SeedDetail, getSeedListParams } from "@/types/seed";
-import { getCategoryNameById } from "@/constants/categories";
-import { getTagNameById } from "@/constants/tags";
+import type { publishSeedData, SeedDetail } from "@/types/seed";
+import { getCategoryNameById ,getTagNameById} from "@/constants";
 
 // 定义API返回的记录类型
 export interface SeedRecord {
@@ -53,8 +52,9 @@ export function useSeed() {
     refetchOnMount: true, // 组件挂载时重新获取数据
     refetchOnWindowFocus: false, // 窗口获取焦点时不重新获取数据
     staleTime: 5 * 60 * 1000, // 5分钟缓存
-  });   
-   // 按关键词搜索种子 - 无限滚动版本  ok 无无限滚动
+  });
+
+   // 按关键词搜索种子 - 无无限滚动
   const useSeedSearch = (keyword: string, pageSize: number = 12) => useInfiniteQuery({
     queryKey: ["seedSearchInfinite", keyword],
     queryFn: async ({ pageParam = 1 }) => {
@@ -192,7 +192,6 @@ export function useSeed() {
       return response;
     },
     onSuccess: (data, variables) => {
-      // 评分成功后，使种子详情缓存失效，以便下次获取时重新请求最新数据
       queryClient.invalidateQueries({ queryKey: ["seedDetail", variables.seedId] });
     },
   });
@@ -224,7 +223,6 @@ export function useSeed() {
       return seedApi.publishSeed(file, data);
     },
     onSuccess: () => {
-      // 发布成功后，使种子列表和推荐种子缓存失效 (包括无限滚动版本)
       queryClient.invalidateQueries({ queryKey: ["seedList"] });
       queryClient.invalidateQueries({ queryKey: ["seedListInfinite"] });
       queryClient.invalidateQueries({ queryKey: ["recommendSeeds"] });

@@ -23,5 +23,8 @@ export function getCategoryNameById(id: string): string {
 
 // 根据分类名称获取分类ID
 export function getCategoryIdByName(name: string): string {
-  return categoryMap[name] || "0"; // 默认返回0表示未知分类
+  if(name.match(/^\d+$/)) {
+    return name;
+  }
+  return categoryMap[name] || "0";
 }

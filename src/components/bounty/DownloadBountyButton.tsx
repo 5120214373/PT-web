@@ -1,6 +1,6 @@
 import { useDebounceFn } from "@/hooks/useDebounceFn";
 import { useDownload } from "@/hooks/useDownload"; // 假设下载API在这个路径
-import { STYLES } from "@/constants/buttonStyles";
+import { STYLES } from "@/constants";
 import { Download } from "lucide-react";
 
 interface DownloadBountyButtonProps {

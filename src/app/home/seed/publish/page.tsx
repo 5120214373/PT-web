@@ -1,15 +1,13 @@
 "use client";
 import React, { useState, useEffect } from "react";
-import Navbar from "@/components/Navbar";
+import {Navbar} from "@/components";
 import { useRouter } from "next/navigation";
 import { Upload, Button, Input, Select } from "antd";
 import type { UploadProps } from "antd/es/upload/interface";
 import { UploadOutlined } from "@ant-design/icons";
 import { useSeed } from "@/hooks/useSeed";
 import { useSeedPublishStore } from "@/store/seedPublishStore";
-import { STYLES } from "@/constants/buttonStyles";
-import { tagMap } from "@/constants/tags";
-import { categoryMap } from "@/constants/categories";
+import { STYLES ,tagMap,categoryMap} from "@/constants";
 import toast from "react-hot-toast";
 const { TextArea } = Input;
 const { Option } = Select;

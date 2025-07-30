@@ -1,13 +1,11 @@
 "use client";
 import { useState } from "react";
 import { toast } from "react-hot-toast";
-import DashboardLayout from "@/components/DashboardLayout";
-import Navbar from "@/components/Navbar";
-import UserProfileCard from "@/components/user/UserProfileCard";
-import ImageUpload from "@/components/user/ImageUpload";
-import BeginnerHandbook from "@/components/user/BeginnerHandbook";
+import {DashboardLayout, Navbar, UserProfileCard,
+  ImageUpload, BeginnerHandbook, 
+} from "@/components";
 import { useUser } from "@/hooks/useUser";
-import {STYLES} from "@/constants/buttonStyles";
+import {STYLES} from "@/constants";
 
 export default function ProfilePage() {
   // 使用React Query封装的用户相关hook

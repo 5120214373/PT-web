@@ -31,46 +31,13 @@ export const tagMap: Record<string, string> = {
   "29": "完结"
 };
 
-// 标签ID到描述的映射
-export const tagDescriptionMap: Record<string, string> = {
-  "1": "幽默搞笑类内容",
-  "2": "充满谜题和推理元素的内容",
-  "3": "浪漫情感主题内容",
-  "4": "激烈打斗场面内容",
-  "5": "科学幻想元素内容",
-  "6": "中国大陆制作内容",
-  "7": "欧洲和美国制作内容",
-  "8": "日本和韩国制作内容",
-  "9": "香港和台湾制作内容",
-  "10": "现场演出内容",
-  "11": "竞技比赛内容",
-  "12": "人物访谈内容",
-  "13": "教学指导内容",
-  "14": "流行风格内容",
-  "15": "复古风格内容",
-  "16": "电子风格内容",
-  "17": "独立制作风格",
-  "18": "自然生态主题",
-  "19": "历史主题内容",
-  "20": "科学技术主题",
-  "21": "人文文化主题",
-  "22": "RPG游戏元素",
-  "23": "竞技对抗元素",
-  "24": "开放世界设定",
-  "25": "怀旧经典内容",
-  "26": "最新发布内容",
-  "27": "经久不衰内容",
-  "28": "持续更新内容",
-  "29": "已完结内容"
-};
-
 // 根据标签ID获取标签名称
 export function getTagNameById(id: string): string {
   return tagMap[id] || "未知标签";
 }
 
-// 根据标签名称获取标签ID
 export function getTagIdByName(name: string): number | undefined {
+  if(name.match(/^\d+$/)) return Number(name);
   for (const [id, tagName] of Object.entries(tagMap)) {
     if (tagName === name) {
       return  Number(id);
@@ -79,16 +46,8 @@ export function getTagIdByName(name: string): number | undefined {
   return undefined;
 }
 
-// 根据标签ID获取标签描述
-export function getTagDescriptionById(id: string): string {
-  return tagDescriptionMap[id] || "无描述";
-}
-
-// 获取所有标签（用于选择器等场景）
-export function getAllTags(): { id: string; name: string; description: string }[] {
-  return Object.entries(tagMap).map(([id, name]) => ({
-    id,
-    name,
-    description: getTagDescriptionById(id)
-  }));
+// 根据标签名称获取标签ID数组
+export function getTagIdsByNames(names: string[]): number[] {
+  if(!names|| names.length===0) return [] 
+  return names.map(name => getTagIdByName(name)).filter(id => id !== undefined);
 }

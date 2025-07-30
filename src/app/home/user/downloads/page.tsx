@@ -1,9 +1,7 @@
 "use client";
-// pages/dashboard/downloads.tsx
-import DashboardLayout from "@/components/DashboardLayout";
-import Navbar from "@/components/Navbar";
+
+import {DashboardLayout, Navbar, DownloadBountyButton} from "@/components";
 import { useDownload } from "@/hooks/useDownload";
-import DownloadBountyButton from "@/components/bounty/DownloadBountyButton";
 
 export default function DownloadsPage() {
   const { useDownloadRecords } = useDownload();

@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
-import DashboardLayout from "@/components/DashboardLayout";
-import Navbar from "@/components/Navbar";
+import { Navbar, DashboardLayout} from "@/components";
 import {
   getConversations,
   getConversationMessages,

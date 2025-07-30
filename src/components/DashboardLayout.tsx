@@ -1,4 +1,3 @@
-// components/DashboardLayout.tsx
 import React, { ReactNode, useEffect, useState } from "react";
 import Link from "next/link";
 import {
@@ -11,7 +10,7 @@ import {
   MessageCircle, // 新增
 } from "lucide-react";
 import clsx from "clsx";
-import {STYLES} from "@/constants/buttonStyles";
+import {STYLES} from "@/constants";
 
 type DashboardLayoutProps = {
   children: ReactNode;

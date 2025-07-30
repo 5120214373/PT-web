@@ -1,12 +1,9 @@
 "use client";
 
-import Navbar from "@/components/Navbar";
-import AppendBountyButton from "@/components/bounty/AppendBountyButton";
-import SubmitSeedButton from "@/components/bounty/SubmitSeedButton";
-import PublishBountyButton from "@/components/bounty/PublishBountyButton";
+import {Navbar,AppendBountyButton,SubmitSeedButton,PublishBountyButton} from "@/components";
 import { Coins, User, FileText } from "lucide-react";
 import { useBounty } from "@/hooks/useBounty";
-import {STYLES} from "@/constants/buttonStyles";
+import {STYLES} from "@/constants";
 
 export default function BountyPage() {
   const { useBountyList } = useBounty();

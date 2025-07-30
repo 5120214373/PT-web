@@ -1,15 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import DashboardLayout from "@/components/DashboardLayout";
 import toast from "react-hot-toast";
-import Navbar from "@/components/Navbar";
+import {Navbar, DashboardLayout, AppendBountyButton,
+  SubmitSeedButton, DownloadBountyButton, PublishBountyButton} from "@/components";
 import { useDebounceFn } from "@/hooks/useDebounceFn";
-import AppendBountyButton from "@/components/bounty/AppendBountyButton";
-import SubmitSeedButton from "@/components/bounty/SubmitSeedButton";
-import DownloadBountyButton from "@/components/bounty/DownloadBountyButton";
-import PublishBountyButton from "@/components/bounty/PublishBountyButton";
-import { STYLES } from "@/constants/buttonStyles";
+import { STYLES } from "@/constants";
 import { X, Check, FileUp } from "lucide-react";
 import { useBounty } from "@/hooks/useBounty";
 

@@ -3,7 +3,7 @@ import { toast } from "react-hot-toast";
 import { useDebounceFn } from "@/hooks/useDebounceFn";
 import { Upload, Button } from "antd";
 import { UploadOutlined } from "@ant-design/icons";
-import { STYLES } from "@/constants/buttonStyles";
+import { STYLES } from "@/constants";
 import { FileUp, X, Check } from "lucide-react";
 import { useBounty } from "@/hooks/useBounty";
 

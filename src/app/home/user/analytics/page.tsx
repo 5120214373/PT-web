@@ -1,10 +1,8 @@
 "use client";
-// pages/dashboard/analytics.tsx
-import DashboardLayout from "../../../../components/DashboardLayout";
+
 import { Line } from "react-chartjs-2";
 import { Chart as ChartJS, CategoryScale, LinearScale, LineElement, PointElement, Title, Tooltip, Legend, BarElement } from "chart.js";
-import Navbar from "@/components/Navbar";
-import ProtectedRoute from "@/components/ProtectedRoute";
+import {Navbar, ProtectedRoute, DashboardLayout} from "@/components";
 import { useAdmin } from "@/hooks/useAdmin";
 
 // 注册 chart.js 插件

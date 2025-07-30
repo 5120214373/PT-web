@@ -1,8 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import CommentItem from "./CommentItem";
-import CommentForm from "./CommentForm";
+import {CommentItem,CommentForm} from "@/components";
 import { useComment } from "@/hooks/useComment";
 
 interface CommentSectionProps {

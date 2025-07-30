@@ -6,8 +6,7 @@ import type {
   SubmittedBounty,
 } from "../types/bounty";
 import axios from "axios";
-import { getTagIdByName } from "@/constants/tags";
-import { getCategoryIdByName } from "@/constants/categories";
+import { getTagIdsByNames , getCategoryIdByName } from "@/constants";
 import auth from "@/utils/auth";
 
 // 通用响应类型定义
@@ -130,11 +129,7 @@ export const bountyApi = {
         promise: Promise.reject(new Error("无效的分类")),
       };
     }
-    
-    // 如果tags是字符串数组，转换为数字ID数组
-    const tagIds = tags
-      ? tags.map((tag) => (tag.match(/^\d+$/) ? tag : getTagIdByName(tag)))
-      : [];
+    const tagIds = getTagIdsByNames(tags || []);
     
     return request.post<BountyResponse>("/bounty/publish", {
       bountyTitle: title,

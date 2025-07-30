@@ -1,11 +1,8 @@
 // pages/dashboard/review.tsx
 "use client";
 import { useState } from "react";
-import DashboardLayout from "@/components/DashboardLayout";
-import Navbar from "@/components/Navbar";
-import DownloadBountyButton from "@/components/bounty/DownloadBountyButton";
-import ProtectedRoute from "@/components/ProtectedRoute";
-import { STYLES } from "@/constants/buttonStyles";
+import {Navbar, DashboardLayout, DownloadBountyButton, ProtectedRoute} from "@/components";
+import { STYLES } from "@/constants";
 import { useAdmin } from "@/hooks/useAdmin";
 
 export function ResourceReviewPage() {

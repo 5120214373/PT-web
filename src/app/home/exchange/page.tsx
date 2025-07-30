@@ -19,8 +19,8 @@ import {
     rechargeTicket,
     TicketRechargeResponseData
 } from "@/api/exchange";
-import Navbar from "@/components/Navbar";
-import { Button, InputNumber, Select, message, Card, Statistic, Divider, Tag } from 'antd';
+import {Navbar} from "@/components";
+import { Button, InputNumber, Select, message, Card, Statistic, Tag } from 'antd';
 
 export default function ExchangePage() {
     const [userValues, setUserValues] = useState<UserValues>({
