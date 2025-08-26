@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useState ,useEffect} from "react";
 import Image from "next/image";
 import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
 import { useUserStore } from "@/store/user";
 import { useEventDebounce } from "@/hooks/useEventDebounce";
 import { useAuth } from "@/hooks/useAuth"; // 1. 引入 useAuth
+// import { QueryClient } from "@tanstack/react-query";
 
 export default function LoginPage() {
   const [username, setUsername] = useState("hua");
@@ -15,7 +16,42 @@ export default function LoginPage() {
   const setUser = useUserStore((state) => state.setUser);
 
   const { login, loginLoading } = useAuth(); // 2. 拿到 login 和 loginLoading
+  // // 预加载推荐种子数据
+  // const preloadRecommendSeeds = async () => {
+  //   try {      
+  //     const { seedApi } = await import("@/apinew/seedApi");
+      
+  //     // 预加载第一页推荐种子（2个）
+  //     const response = await seedApi.getRecommendSeeds(1, 2).promise;
+      
+  //     if (typeof window !== 'undefined') {
+  //       const queryClient = new QueryClient();
+  //       queryClient.setQueryData(
+  //         ["recommendSeedsInfinite"],
+  //         {
+  //           pages: [{
+  //             seeds: response.data.records || [],
+  //             currentPage: 1,
+  //             totalItems: response.data.total || 0,
+  //             totalPages: response.data.pages || 1,
+  //             hasNextPage: (response.data.pages || 1) > 1
+  //           }],
+  //           pageParams: [1]
+  //         }
+  //       );
+  //     }
+  //     console.log("推荐种子预加载完成，共", response.data.records?.length || 0, "条");
+  //   } catch (error) {
+  //     console.error("预加载推荐种子失败:", error);
+  //   }
+  // };
 
+  // 在组件挂载时就开始预加载路由
+useEffect(() => {
+  router.prefetch('/home');
+  router.prefetch('/home/seed');
+}, [router]);
+  
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (loginLoading) return;
@@ -25,12 +61,17 @@ export default function LoginPage() {
         // 假设后端返回了 role 字段
         setUser({ username, role: res.data?.user_info?.role || "user" });
         toast.success("登录成功");
+        
+        // // 登录成功后开始预加载推荐种子
+        // preloadRecommendSeeds();
+        
         router.push("/home");
       } else {
         toast.error(res?.message || "登录失败");
       }
-    } catch (err: any) {
-      toast.error(err?.message || "请求出错");
+    } catch (err: unknown) {
+      const errorMessage = err instanceof Error ? err.message : "请求出错";
+      toast.error(errorMessage);
     }
   };
 

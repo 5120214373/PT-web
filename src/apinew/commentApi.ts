@@ -1,5 +1,4 @@
 import request from "../utils/request";
-import { Comment, CommentReply, CommentResponse } from "../types/comment";
 
 // 响应类型定义
 export interface CommentsResponse {

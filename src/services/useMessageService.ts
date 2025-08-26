@@ -5,9 +5,8 @@ import * as messageService from './messageService';
 // 消息服务状态存储
 interface MessageServiceState {
   connected: boolean;
-  connect: (userId: string, token: string) => void;
+  connect: (userId: string) => void;
   disconnect: () => void;
-  markAsRead: (messageId: string) => void;
 }
 
 // 创建消息服务状态存储
@@ -15,7 +14,7 @@ export const useMessageService = create<MessageServiceState>((set) => ({
   connected: false,
   
   // 连接 WebSocket
-  connect: (userId: string, _token: string) => {
+  connect: (userId: string) => {
     // 自定义事件处理函数，用于将 WebSocket 消息分发到应用程序
     const handleMessage = (data: unknown) => {
       // 创建自定义事件并分发
@@ -28,17 +27,8 @@ export const useMessageService = create<MessageServiceState>((set) => ({
     set({ connected: true });
   },
   
-  // 断开 WebSocket 连接
   disconnect: () => {
-    //messageService.disconnect();
     set({ connected: false });
-  },
-  
-  // 标记消息已读
-  markAsRead: (messageId: string) => {
-    // 这里调用实际的 markAsRead API
-    // 可以在后续实现
-    console.log('标记消息已读:', messageId);
   }
 }));
 

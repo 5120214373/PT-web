@@ -1,16 +1,13 @@
 "use client";
 import React, { useState } from "react";
 import { toast } from "react-hot-toast";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import { STYLES } from "@/constants";
-import { Navbar, CommentSection, DownloadBountyButton } from "@/components";
+import { Navbar, CommentSection, DownloadBountyButton,UserAvatar } from "@/components";
 import { useSeed } from "@/hooks/useSeed";
-import { getConversations } from "@/api/message";
-import { Conversation } from "@/types/message";
 
 export default function SeedDetailPage() {
   const params = useParams();
-  const router = useRouter();
   const seedId = params?.id?.toString();
   const [rating, setRating] = useState(0);
   const [hoverRating, setHoverRating] = useState(0);
@@ -24,6 +21,11 @@ export default function SeedDetailPage() {
   React.useEffect(() => {
     if (seedDetail?.score) {
       setRating(seedDetail.score);
+    }
+    if (seedDetail?.uploadTime) {
+      const [year, month, day, hour, minute] = seedDetail.uploadTime;
+      seedDetail.uploadTimeStr = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')} `
+       + `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
     }
   }, [seedDetail]);
 
@@ -53,38 +55,6 @@ export default function SeedDetailPage() {
     } catch (error) {
       console.error("评分失败:", error);
       toast.error("评分失败");
-    }
-  };
-  // 处理私信
-  const handleSendMessage = async () => {
-    if (!seedDetail?.publisherId) {
-      toast.error("无法获取发布者信息");
-      return;
-    }
-
-    try {
-      const conversations: Conversation[] = await getConversations();
-      console.log("getConversations 返回 (直接数组):", conversations);
-
-      const publisherId = seedDetail.publisherId;
-      console.log("发布者 ID:", publisherId);
-
-      // 修复：将 publisherId 转换为字符串进行比较
-      const existingConversation = conversations.find(
-        (conv: Conversation) => conv.participantId === publisherId.toString()
-      );
-      console.log("找到的现有会话:", existingConversation);
-
-      if (existingConversation) {
-        router.push(
-          `/home/user/message?conversation=${existingConversation.id}`
-        );
-      } else {
-        toast("目前无法直接创建新会话，请先发送消息以建立对话。");
-      }
-    } catch (error) {
-      console.error("处理私信失败:", error);
-      toast.error("处理私信失败，请稍后再试。");
     }
   };
 
@@ -121,17 +91,17 @@ export default function SeedDetailPage() {
       <div className="bg-white rounded-lg shadow p-6">
         {/* 种子标题区域 */}
         <div className="mb-6 pb-4">
-          <h1 className="text-2xl font-bold mb-2">{seedDetail.name}</h1>
+          <h1 className="text-2xl font-bold mb-2">{seedDetail.torrentName}</h1>
           <div className="text-gray-600 mb-3">
-            {seedDetail.tags &&
-              seedDetail.tags.map((tag, index) => (
+            {seedDetail.tagNames &&
+              seedDetail.tagNames.map((tag, index) => (
                 <span key={index} className="mx-1">
                   [{tag}]
                 </span>
               ))}
           </div>
-          {/* 电影简介 - 移到标题下方 */}
-          {seedDetail.description && (
+          {/* 简介 */}
+          {seedDetail.torrentDescription && (
             <div className="mt-4 mb-2 bg-gray-50 p-4 rounded-lg">
               <h3 className="text-md font-semibold mb-2 text-teal-500 flex items-center">
                 <svg
@@ -151,7 +121,7 @@ export default function SeedDetailPage() {
                 剧情简介
               </h3>
               <p className="text-gray-700 leading-relaxed text-sm md:text-base">
-                {seedDetail.description}
+                {seedDetail.torrentDescription}
               </p>
             </div>
           )}
@@ -159,35 +129,19 @@ export default function SeedDetailPage() {
         {/* 操作按钮区域 */}
         <div className="flex flex-wrap gap-4 mb-6 pb-4">
           <div className="flex-1">
-            <div className="text-sm text-gray-500 mb-1">
-              发种人：{seedDetail.publisherName}
+            <div className="flex align-items:center text-sm text-gray-500 gap-2 mb-2">
+              <UserAvatar
+                userId={seedDetail.uploaderId ? seedDetail.uploaderId.toString() : "0"}
+                avatarUrl={seedDetail.uploaderAvatar}
+                username={seedDetail.uploaderName}
+                size="sm"
+              />
+              {seedDetail.uploaderName || "未知"}
             </div>
             <div className="text-sm text-gray-500 mb-1">
               磁力链接：{magnetLink}
             </div>
-            <div className="flex flex-wrap gap-2">
-              <DownloadBountyButton id={seedDetail.torrentId}/>
-              <button
-                  onClick={handleSendMessage}
-                  className={`${STYLES.STANDARD.padding} cursor-pointer ${STYLES.THEME.primary.bg} text-white rounded flex items-center`}
-              >
-                <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    className="h-4 w-4 mr-1"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                >
-                  <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"
-                  />
-                </svg>
-                私信发布者
-              </button>
-            </div>
+            <DownloadBountyButton id={seedDetail.torrentId}/>
           </div>
         </div>
         {/* 种子基本信息 */}
@@ -198,18 +152,18 @@ export default function SeedDetailPage() {
           <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
             <div className="bg-white p-3 rounded-md shadow-sm flex flex-col justify-between transition-all hover:shadow-md">
               <div className="text-sm text-gray-500 mb-1">大小</div>
-              <div className="font-medium text-blue-600">{seedDetail.size}</div>
+              <div className="font-medium text-blue-600">{seedDetail.torrentSize}</div>
             </div>
             <div className="bg-white p-3 rounded-md shadow-sm flex flex-col justify-between transition-all hover:shadow-md">
               <div className="text-sm text-gray-500 mb-1">原价</div>
               <div className="font-medium text-blue-600">
-                {seedDetail.price}
+                {seedDetail.originPrice}
               </div>
             </div>
             <div className="bg-white p-3 rounded-md shadow-sm flex flex-col justify-between transition-all hover:shadow-md">
               <div className="text-sm text-gray-500 mb-1">发布时间</div>
               <div className="font-medium text-blue-600">
-                {seedDetail.publishTime}
+                {seedDetail.uploadTimeStr}
               </div>
             </div>
             <div className="bg-white p-3 rounded-md shadow-sm flex flex-col justify-between transition-all hover:shadow-md">
@@ -225,7 +179,8 @@ export default function SeedDetailPage() {
               </div>
             </div>
           </div>
-        </div>        {/* 资源评分区域 */}
+        </div>        
+        {/* 评分 */}
         <div className="mb-6 pb-4 bg-gray-50 p-5 rounded-lg shadow-sm">
           <h2 className="text-lg font-semibold mb-4 text-gray-700 pb-2 border-b border-gray-200">资源评分</h2>
           <div className="flex flex-col md:flex-row justify-between items-center">
@@ -237,7 +192,7 @@ export default function SeedDetailPage() {
                 <span className="text-gray-500">/5分</span>
               </div>
               <div className="text-gray-500">
-                共有 <span className="font-medium">{seedDetail.scoreCount || 0}</span> 人评分
+                共有 <span className="font-medium">{seedDetail.originPrice || 0}</span> 人评分
               </div>
             </div>
 

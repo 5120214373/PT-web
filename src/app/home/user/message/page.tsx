@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
-import { Navbar, DashboardLayout} from "@/components";
+import { useEffect, useState, useRef, useCallback } from "react";
+import Image from "next/image";
+import { Navbar, DashboardLayout } from "@/components";
 import {
   getConversations,
   getConversationMessages,
@@ -17,75 +18,129 @@ export default function MessagePage() {
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const [newMessage, setNewMessage] = useState("");
+  const [connectionStatus, setConnectionStatus] = useState<'connected' | 'disconnected'>();
   const [currentUser, setCurrentUser] = useState<{
     id: number;
     username: string;
     avatarUrl?: string;
   } | null>(null);
 
+  // 心跳和重连相关的ref
+  const heartbeatTimer = useRef<NodeJS.Timeout | null>(null);
+  const reconnectTimer = useRef<NodeJS.Timeout | null>(null);
   // 消息和WebSocket服务
   const messageService = useMessageService();
   const {
+    toUser,
+    deleteToUser,
     conversations,
     currentConversation,
     messages,
     setCurrentConversation,
     upsertConversation,
     addMessage,
-    handleMessageEvent,
     setMessagesForConversation,
   } = useMessageStore();
 
-  // 滚动到底部的ref
+  // 自动滚动到最新消息
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, currentConversation]);
 
-  // 使用useUser hook获取用户资料
-  const { useUserProfile } = useUser();
-  const { data: userProfile, isLoading: isLoadingUserProfile } = useUserProfile();
+  // 心跳机制函数
+  const stopHeartbeat = useCallback(() => {
+    if (heartbeatTimer.current) {
+      clearInterval(heartbeatTimer.current);
+      heartbeatTimer.current = null;
+    }
+  }, []);
+
+  const startHeartbeat = useCallback(() => {
+    stopHeartbeat(); // 先停止之前的心跳
+    heartbeatTimer.current = setInterval(() => {
+      if (messageService.connected) {
+        try {
+         const heartbeatMessage = {
+          type: 'ping',
+          timestamp: Date.now(),
+        };
+        if(currentUser) {
+          sendMessageWS(
+            currentUser.id.toString(),
+            '',
+            JSON.stringify(heartbeatMessage)
+          );
+        }
+        } catch (error) {
+          console.warn('心跳发送失败:', error);
+        }
+      }
+    }, 30000);
+  }, [messageService, stopHeartbeat,sendMessageWS,currentUser]);
+
+  // 重连机制
+  const attemptReconnect = useCallback(() => {    
+    reconnectTimer.current = setTimeout(() => {
+      if (currentUser) {
+        messageService.connect(currentUser.id.toString());
+      }
+    }, 3000);
+  }, [currentUser, messageService]);
+
+  useEffect(() => {
+     const handleConnect = () => {
+      setConnectionStatus('connected');
+    };
+    const handleDisconnect = () => {
+      setConnectionStatus('disconnected');
+    };
+    window.addEventListener('ws:connected',handleConnect);
+    window.addEventListener('ws:disconnected', handleDisconnect);
+    return () => {
+      window.removeEventListener('ws:connected', handleConnect);
+      window.removeEventListener('ws:disconnected', handleDisconnect);
+    };
+  }, []);
+
+  useEffect(() => {
+      switch (connectionStatus) {
+        case 'connected':
+          startHeartbeat(); // 连接成功后开始心跳
+          loadConversations()
+          break;
+        case 'disconnected':
+          stopHeartbeat();
+          attemptReconnect(); // 开始重连
+          break;
+        default:
+          break;
+      }
+    return () => {
+      stopHeartbeat();
+      if (reconnectTimer.current) {
+        clearTimeout(reconnectTimer.current);
+      }
+    };
+  }, [attemptReconnect, startHeartbeat, stopHeartbeat,connectionStatus]);
 
   // 获取用户信息并连接WebSocket
+  const { useUserProfile } = useUser();
+  const { data: userProfile } = useUserProfile();
   useEffect(() => {
     if (userProfile) {
-      // 当用户资料加载完成后设置用户信息
       setCurrentUser({
         id: userProfile.id,
         username: userProfile.username,
         avatarUrl: userProfile.avatarUrl,
-      });      // 连接WebSocket
-      messageService.connect(
-          userProfile.id.toString(),
-          localStorage.getItem("token") || ""
-      );
-
-      // 加载会话列表
-      loadConversations();
+      });
+      messageService.connect(userProfile.id.toString());
     }
-
-    // 组件卸载时断开WebSocket连接
     return () => {
       messageService.disconnect();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userProfile]);
-
-  // 监听WebSocket消息事件
-  useEffect(() => {
-    const handleWebSocketMessage = (event: CustomEvent) => {
-      handleMessageEvent(event.detail);
-    };
-
-    window.addEventListener(
-        "ws_message_event",
-        handleWebSocketMessage as EventListener
-    );
-
-    return () => {
-      window.removeEventListener(
-          "ws_message_event",
-          handleWebSocketMessage as EventListener
-      );
-    };
-  }, [handleMessageEvent]);
 
   // 加载会话列表
   const loadConversations = async () => {
@@ -96,11 +151,31 @@ export default function MessagePage() {
       data.forEach((conversation) => {
         upsertConversation(conversation);
       });
-
-      // 如果有会话，默认选择第一个
-      if (data.length > 0 && !currentConversation) {
+      if (toUser !== null) {
+        // 如果有指定的用户，尝试创建或选择会话
+        const existingConversation = data.find(
+          (c) => c.participantId === toUser.id.toString()
+        );
+        if (existingConversation) {
+          setCurrentConversation(existingConversation.id);
+          loadMessages(existingConversation.id);
+        } else {
+          // 创建新会话-类乐观更新
+          const newConversation: Conversation = {
+            id: (0).toString(), // 临时ID
+            currentUserId: currentUser ? currentUser.id.toString() : "",
+            participantId: toUser.id.toString(),
+            participantName: toUser.name,
+            participantAvatar: toUser.avatar || "",
+            unreadCount: 0,
+          };
+          upsertConversation(newConversation);
+          setCurrentConversation(newConversation.id);
+        }
+        deleteToUser();
+      }
+      else if (data.length > 0 && !currentConversation) {
         setCurrentConversation(data[0].id);
-        // 加载该会话的消息
         loadMessages(data[0].id);
       }
     } catch (error) {
@@ -110,22 +185,11 @@ export default function MessagePage() {
     }
   };
 
-
-// 在 loadMessages 函数中修改排序
+  //加载对话中的消息
   const loadMessages = async (conversationId: string) => {
-    setMessagesForConversation(conversationId, []); // 先清空
+    setMessagesForConversation(conversationId, []);
     try {
       const data = await getConversationMessages(conversationId);
-      // 按时间降序排序
-      data.sort((a, b) => {
-        const t1 = a.timestamp ?? (a as any).sentAt
-            ? new Date(Array.isArray((a as any).sentAt) ? (a as any).sentAt.join("-") : (a as any).sentAt).getTime()
-            : 0;
-        const t2 = b.timestamp ?? (b as any).sentAt
-            ? new Date(Array.isArray((b as any).sentAt) ? (b as any).sentAt.join("-") : (b as any).sentAt).getTime()
-            : 0;
-        return t2 - t1;  // 改为降序排序
-      });
       data.forEach((message) => {
         addMessage(message);
       });
@@ -150,9 +214,7 @@ export default function MessagePage() {
         senderId: msg.fromUserId?.toString?.() || "",
         receiverId: msg.toUserId?.toString?.() || "",
         senderName: msg.fromUserName,
-        receiverName: msg.toUserName,
         senderAvatar: msg.fromUserAvatar,
-        receiverAvatar: msg.toUserAvatar,
         timestamp,
         read: msg.isRead,
       };
@@ -160,14 +222,14 @@ export default function MessagePage() {
     };
 
     window.addEventListener(
-        "ws_message_event",
-        handleWebSocketMessage as EventListener
+      "ws_message_event",
+      handleWebSocketMessage as EventListener
     );
 
     return () => {
       window.removeEventListener(
-          "ws_message_event",
-          handleWebSocketMessage as EventListener
+        "ws_message_event",
+        handleWebSocketMessage as EventListener
       );
     };
   }, [addMessage]);
@@ -178,39 +240,42 @@ export default function MessagePage() {
     loadMessages(conversationId);
   };
 
-  // 发送消息（WebSocket）
+  // 发送消息
   const handleSendMessage = async () => {
     if (!newMessage.trim() || !currentConversation || !currentUser) return;
+    
+    // 检查连接状态
+    if (!messageService.connected) {
+      return;
+    }
+    
     setSending(true);
     try {
+      // 找到当前会话
       const conversation = conversations.find(
-          (c) => c.id === currentConversation
+        (c) => c.id === currentConversation
       );
       if (!conversation) return;
 
-      // 构造本地消息对象
+      // 构造本地消息对象用于显示
       const message = {
         id: Date.now().toString(), // 临时ID
         content: newMessage.trim(),
         senderId: currentUser.id.toString(),
         receiverId: conversation.participantId,
         senderName: currentUser.username,
-        receiverName: conversation.participantName,
         senderAvatar: currentUser.avatarUrl,
-        receiverAvatar: conversation.participantAvatar,
         timestamp: Date.now(),
         read: false,
-        conversationId: currentConversation,
+        conversationId: conversation.id,
       };
-
-      // 本地先 addMessage
       addMessage(message);
 
-      // 通过WebSocket发送
+      // 通过WebSocket发送消息
       sendMessageWS(
-          currentUser.id.toString(),
-          conversation.participantId,
-          newMessage.trim()
+        currentUser.id.toString(),
+        conversation.participantId,
+        newMessage.trim()
       );
       setNewMessage("");
     } catch (error) {
@@ -219,71 +284,55 @@ export default function MessagePage() {
       setSending(false);
     }
   };
-
-  // 标记消息已读
-  const [marking, setMarking] = useState<string | null>(null);
-  const handleMarkAsRead = async (messageId: string) => {
-    setMarking(messageId);
-    try {
-      await markMessageAsRead(messageId);
-      // 本地同步已读状态
-      loadMessages(currentConversation!);
-    } catch (error) {
-      console.error("标记消息已读失败:", error);
-    } finally {
-      setMarking(null);
-    }
-  };
-
-  // 滚动到最新消息
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, currentConversation]);
-
+  
   // 渲染会话项
   const renderConversationItem = (conversation: Conversation) => {
     const isActive = currentConversation === conversation.id;
+    if(conversation.participantId!==currentUser?.id.toString() && conversation.lastMessage && conversation.lastMessage.id)
+      markMessageAsRead(conversation.lastMessage.id);
     return (
-        <div
-            key={conversation.id}
-            className={`flex items-center p-3 border-b cursor-pointer hover:bg-gray-100 ${
-                isActive ? "bg-gray-100" : ""
-            }`}
-            onClick={() => handleSelectConversation(conversation.id)}
-        >
-          <div className="w-10 h-10 rounded-full bg-teal-500 flex items-center justify-center text-white mr-3">
-
-                <span>
+      <div
+        key={conversation.id}
+        className={`flex items-center p-3 border-b cursor-pointer hover:bg-gray-100 ${
+          isActive ? "bg-gray-100" : ""
+        }`}
+        onClick={() => handleSelectConversation(conversation.id)}
+      >
+        <div className="w-10 h-10 rounded-full bg-teal-500 flex items-center justify-center text-white mr-3 overflow-hidden relative">
+          {conversation.participantAvatar ? (
+            <Image
+              src={conversation.participantAvatar}
+              alt={conversation.participantName || "用户"}
+              width={40}
+              height={40}
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            <span>
               {conversation.participantName
-                  ? conversation.participantName.charAt(0).toUpperCase()
-                  : ""}
+                ? conversation.participantName.charAt(0).toUpperCase()
+                : "U"}
             </span>
-
-          </div>
-          <div className="flex-1">
-            <div className="flex justify-between">
-              <h3 className="font-medium">{conversation.participantName}</h3>
-              {conversation.unreadCount > 0 && (
-                  <span className="bg-red-500 text-white text-xs px-2 py-1 rounded-full">
+          )}
+        </div>
+        <div className="flex-1">
+          <div className="flex justify-between">
+            <h3 className="font-medium">{conversation.participantName}</h3>
+            {conversation.unreadCount > 0 && (
+              <span className="bg-red-500 text-white text-xs px-2 py-1 rounded-full">
                 {conversation.unreadCount}
               </span>
-              )}
-            </div>
-            {/* 新增：最后一条消息和时间 */}
-            {conversation.lastMessage && (
-                <div className="text-xs text-gray-500">
-                  <div>
-                    {conversation.lastMessage.content}
-                  </div>
-                  <div>
-                    {conversation.lastMessage.timestamp
-                        ? new Date(conversation.lastMessage.timestamp).toLocaleString()
-                        : ""}
-                  </div>
-                </div>
             )}
           </div>
+          {/* 最后一条消息和时间 */}
+          {conversation.lastMessage && (
+            <div className="text-xs text-gray-500">
+              <div>{conversation.lastMessage.content}</div>
+              <div>{conversation.lastMessage.timestamp ?? ""}</div>
+            </div>
+          )}
         </div>
+      </div>
     );
   };
 
@@ -291,197 +340,162 @@ export default function MessagePage() {
   const renderMessage = (message: Message, index: number) => {
     if (!currentUser) return null;
     const isSender = message.senderId === currentUser.id.toString();
-    // 兼容 sentAt 字段
-    let time = message.timestamp;
-    if (!time && (message as any).sentAt) {
-      time = new Date(
-          Array.isArray((message as any).sentAt)
-              ? (message as any).sentAt.join("-")
-              : (message as any).sentAt
-      ).getTime();
-    }
     return (
-        <div
-            key={message.id ? message.id : index}
-            className={`flex mb-4 ${isSender ? "justify-end" : "justify-start"}`}
-        >
-          {!isSender && (
-              <div className="w-8 h-8 rounded-full bg-gray-300 mr-2 flex items-center justify-center">
-
-                    <span>
+      <div
+        key={message.id ? message.id : index}
+        className={`flex mb-4 ${isSender ? "justify-end" : "justify-start"}`}
+      >
+        {!isSender && (
+          <div className="w-8 h-8 rounded-full mr-2 overflow-hidden bg-gray-300 flex items-center justify-center relative">
+            {message.senderAvatar ? (
+              <Image
+                src={message.senderAvatar}
+                alt={message.senderName || "用户"}
+                width={32}
+                height={32}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <span className="text-white text-sm">
                 {message.senderName
-                    ? message.senderName.charAt(0).toUpperCase()
-                    : ""}
+                  ? message.senderName.charAt(0).toUpperCase()
+                  : "U"}
               </span>
-
-              </div>
-          )}
-          <div
-              className={`max-w-[70%] p-3 rounded-lg shadow ${
-                  isSender
-                      ? "bg-teal-500 text-white rounded-br-none"
-                      : "bg-gray-100 text-gray-900 rounded-bl-none"
-              }`}
-          >
-            <div>{message.content}</div>
-            <div className="flex items-center mt-1 text-xs">
+            )}
+          </div>
+        )}
+        <div
+          className={`max-w-[70%] p-3 rounded-lg shadow ${
+            isSender
+              ? "bg-teal-500 text-white rounded-br-none"
+              : "bg-gray-100 text-gray-900 rounded-bl-none"
+          }`}
+        >
+          <div>{message.content}</div>
+          <div className="flex items-center mt-1 text-xs">
             <span className={isSender ? "text-teal-100" : "text-gray-500"}>
-              {time ? new Date(time).toLocaleString() : ""}
+              {message.timestamp}
             </span>
-              {isSender && (
-                  <span className="ml-2">
+            {isSender && (
+              <span className="ml-2">
                 {message.read ? (
-                    <span className="text-green-300">已读</span>
+                  <span className="text-green-300">已读</span>
                 ) : (
-                    <span className="text-gray-300">未读</span>
+                  <span className="text-gray-300">未读</span>
                 )}
               </span>
-              )}
-              {/* 标记已读按钮 */}
-              {!message.read && !isSender && (
-                  <button
-                      className={`ml-2 px-2 py-1 rounded border text-xs transition-colors duration-150 ${
-                          marking === message.id
-                              ? "bg-gray-300 text-gray-500 cursor-not-allowed"
-                              : "bg-blue-100 text-blue-600 hover:bg-blue-500 hover:text-white"
-                      }`}
-                      disabled={marking === message.id}
-                      onClick={() => handleMarkAsRead(message.id)}
-                      style={{ marginLeft: 8 }}
-                  >
-                    {marking === message.id ? "标记中..." : "标记已读"}
-                  </button>
-              )}
-            </div>
+            )}
           </div>
-          {isSender && (
-              <div className="w-8 h-8 rounded-full bg-teal-600 ml-2 flex items-center justify-center text-white">
-                {currentUser?.username.charAt(0).toUpperCase()}
-              </div>
-          )}
         </div>
+        {isSender && (
+          <div className="w-8 h-8 rounded-full ml-2 overflow-hidden bg-teal-600 flex items-center justify-center relative">
+            {currentUser?.avatarUrl ? (
+              <Image
+                src={currentUser.avatarUrl}
+                alt={currentUser.username}
+                width={32}
+                height={32}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <span className="text-white text-sm">
+                {currentUser?.username.charAt(0).toUpperCase()}
+              </span>
+            )}
+          </div>
+        )}
+      </div>
     );
   };
   const selectedConversation = conversations.find(
-      (c) => c.id === currentConversation
+    (c) => c.id === currentConversation
   );
 
-  // 在 currentMessages 的排序中也修改为降序
-  const currentUserId = currentUser?.id?.toString?.() || '';
-  const friendId = selectedConversation?.participantId?.toString?.() || '';
-  console.log('currentUserId:', currentUserId, typeof currentUserId);
-  console.log('friendId:', friendId, typeof friendId);
-
+  // 筛选当前会话的消息
+  const currentUserId = currentUser?.id?.toString?.() || "";
+  const friendId = selectedConversation?.participantId?.toString?.() || "";
   const currentMessages = currentConversation
-      ? (messages[currentConversation] || [])
-          .filter(msg => {
-            console.log('msg.senderId:', msg.senderId, 'msg.receiverId:', msg.receiverId);
-            return (
-                (msg.senderId === currentUserId && msg.receiverId === friendId) ||
-                (msg.senderId === friendId && msg.receiverId === currentUserId)
-            );
-          })
-          .sort((a, b) => {
-        const t1 = a.timestamp ?? (a as any).sentAt
-            ? new Date(Array.isArray((a as any).sentAt) ? (a as any).sentAt.join("-") : (a as any).sentAt).getTime()
-            : 0;
-        const t2 = b.timestamp ?? (b as any).sentAt
-            ? new Date(Array.isArray((b as any).sentAt) ? (b as any).sentAt.join("-") : (b as any).sentAt).getTime()
-            : 0;
-        return t2 - t1;  // 改为降序排序
-      })
-      : [];
-  useEffect(() => {
-    if (currentConversation) {
-      console.log('当前会话ID:', currentConversation);
-      console.log('当前会话消息:', messages[currentConversation]);
-    }
-  }, [messages, currentConversation]);
-
+    ? (messages[currentConversation] || [])
+        .filter((msg) => {
+          return (
+            (msg.senderId === currentUserId && msg.receiverId === friendId) ||
+            (msg.senderId === friendId && msg.receiverId === currentUserId)
+          );
+        })
+        : [];
 
   return (
-      <Navbar name="个人中心">
-        <DashboardLayout title="私信">
-          <div className="bg-white rounded-lg shadow overflow-hidden h-[calc(100vh-180px)] flex">
-            {/* 会话列表 */}
-            <div className="w-1/4 border-r overflow-y-auto">
-              <div className="p-4 border-b">
-                <h2 className="text-lg font-semibold">对话列表</h2>
-              </div>
-              <div>
-                {loading ? (
-                    <div className="p-4 text-center text-gray-500">加载中...</div>
-                ) : conversations.length === 0 ? (
-                    <div className="p-4 text-center text-gray-500">暂无对话</div>
-                ) : (
-                    conversations.map(renderConversationItem)
-                )}
-              </div>
-            </div>
-
-            {/* 消息区域 */}
-            <div className="flex-1 flex flex-col">
-              {/* 对话头部 */}
-              <div className="p-4 border-b flex items-center">
-                {selectedConversation ? (
-                    <>
-                      <h2 className="text-lg font-semibold">
-                        {selectedConversation.participantName}
-                      </h2>
-                    </>
-                ) : (
-                    <h2 className="text-lg font-semibold">选择一个对话</h2>
-                )}
-              </div>
-
-              {/* 消息列表 */}
-              <div className="flex-1 overflow-y-auto p-4">
-                {currentConversation ? (
-                    currentMessages.length === 0 ? (
-                        <div className="h-full flex items-center justify-center text-gray-500">
-                          暂无消息，发送一条消息开始对话吧
-                        </div>
-                    ) : (
-                        <>
-                          {currentMessages.map((message, index) =>
-                              renderMessage(message, index)
-                          )}
-                          <div ref={messagesEndRef} />
-                        </>
-                    )
-                ) : (
-                    <div className="h-full flex items-center justify-center text-gray-500">
-                      请选择一个对话
-                    </div>
-                )}
-              </div>
-
-              {/* 消息输入区域 */}
-              {currentConversation && (
-                  <div className="p-4 border-t">
-                    <div className="flex">
-                      <input
-                          type="text"
-                          value={newMessage}
-                          onChange={(e) => setNewMessage(e.target.value)}
-                          onKeyDown={(e) => e.key === "Enter" && handleSendMessage()}
-                          placeholder="输入消息..."
-                          className="flex-1 p-2 border rounded-l-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
-                          disabled={sending}
-                      />
-                      <button
-                          onClick={handleSendMessage}
-                          disabled={sending || !newMessage.trim()}
-                          className="bg-teal-500 text-white px-4 py-2 rounded-r-lg hover:bg-teal-600 disabled:bg-gray-300"
-                      >
-                        {sending ? "发送中..." : "发送"}
-                      </button>
-                    </div>
-                  </div>
+    <Navbar name="个人中心">
+      <DashboardLayout title="私信">
+        <div className="bg-white rounded-lg shadow overflow-hidden h-[calc(100vh-180px)] flex">
+          {/* 会话列表 */}
+          <div className="w-1/4 border-r overflow-y-auto">
+            <div>
+              {loading ? (
+                <div className="p-4 text-center text-gray-500">加载中...</div>
+              ) : conversations.length === 0 ? (
+                <div className="p-4 text-center text-gray-500">暂无对话</div>
+              ) : (
+                conversations.map(renderConversationItem)
               )}
             </div>
           </div>
-        </DashboardLayout>
-      </Navbar>
+
+          {/* 消息区域 */}
+          <div className="flex-1 flex flex-col">
+            {/* 对话头部 */}
+            <div className="p-4 border-b flex items-center">
+                <h2 className="text-lg font-semibold">{selectedConversation ? selectedConversation.participantName : '请选择一个对话'}</h2>
+            </div>
+
+            {/* 消息列表 */}
+            <div className="flex-1 overflow-y-auto p-4">
+              {currentConversation ? (
+                currentMessages.length === 0 ? (
+                  <div className="h-full flex items-center justify-center text-gray-500">
+                    暂无消息，发送一条消息开始对话吧
+                  </div>
+                ) : (
+                  <>
+                    {currentMessages.map((message, index) =>
+                      renderMessage(message, index)
+                    )}
+                    <div ref={messagesEndRef} />
+                  </>
+                )
+              ) : (
+                <div className="h-full flex items-center justify-center text-gray-500">
+                  请选择一个对话
+                </div>
+              )}
+            </div>
+
+            {/* 消息输入区域 */}
+            {currentConversation && (
+              <div className="p-4 border-t">
+                <div className="flex">
+                  <input
+                    type="text"
+                    value={newMessage}
+                    onChange={(e) => setNewMessage(e.target.value)}
+                    onKeyDown={(e) => e.key === "Enter" && handleSendMessage()}
+                    placeholder="输入消息..."
+                    className="flex-1 p-2 border rounded-l-lg focus:outline-none focus:ring-2 focus:ring-teal-500"
+                    disabled={sending}
+                  />
+                  <button
+                    onClick={handleSendMessage}
+                    disabled={sending || !newMessage.trim()}
+                    className="bg-teal-500 text-white px-4 py-2 rounded-r-lg hover:bg-teal-600 disabled:bg-gray-300"
+                  >
+                    {sending ? "发送中..." : "发送"}
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </DashboardLayout>
+    </Navbar>
   );
 }

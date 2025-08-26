@@ -35,7 +35,6 @@ export default function DashboardLayout({ children, title }: DashboardLayoutProp
   const [navItems, setNavItems] = useState(allNavItems.filter(item => item.minLevel <= 1));
 
   useEffect(() => {
-    // 从localStorage获取用户信息
     if (typeof window !== 'undefined') {
       const userInfoStr = localStorage.getItem('userInfo');
       if (userInfoStr) {

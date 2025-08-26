@@ -1,6 +1,5 @@
 "use client";
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import Masonry from "react-masonry-css";
 import {Navbar} from "@/components";
 import { useRouter } from "next/navigation";
 import { SeedListItem } from "@/types/seed";
@@ -9,8 +8,64 @@ import { Category } from '@/types/constant';
 import { message } from "antd";
 import { useSeed,SeedRecord } from "@/hooks/useSeed";
 import { useSeedListStore } from "@/store/seedListStore";
+import { WindowScroller,Masonry, CellMeasurer, CellMeasurerCache, AutoSizer, createMasonryCellPositioner, MasonryCellProps, Positioner } from "react-virtualized";
+import { useQueryClient } from "@tanstack/react-query";
+import { seedApi } from "@/apinew/seedApi";
+
+const DEFAULT_WIDTH = 350; // 默认卡片宽度
+const GUTTER_SIZE = 16;
+const CONTAINER_PADDING = 48; // 容器左右内边距总和
+
 export default function SeedCenter() {
   const router = useRouter();
+  // 处理发布按钮点击
+  const handlePublishClick = useCallback(() => {
+    router.push("/home/seed/publish");
+  }, [router]);
+  // 点击种子名称跳转到详情页
+  const handleSeedClick = useCallback((seedId: number) => {
+    router.push(`/home/seed/detail/${seedId}`);
+  }, [router]);
+
+  const queryClient = useQueryClient();
+  const preloadTimer = useRef<NodeJS.Timeout | null>(null);
+  // 预加载种子详情
+  const preloadSeedDetail = useCallback(async (seedId: number) => {
+    const existingData = queryClient.getQueryData(["seedDetail", seedId]);
+    if (existingData) {
+      return;
+    }
+    try {
+      await queryClient.prefetchQuery({
+        queryKey: ["seedDetail", seedId],
+        queryFn: async () => {
+          const response = await seedApi.getSeedDetail(seedId).promise;
+          return response.data;
+        },
+        staleTime: 5 * 60 * 1000,
+      });
+    } catch (error) {
+      console.error(`预加载种子 ${seedId} 失败:`, error);
+    }
+  }, [queryClient]);
+  // 处理鼠标悬停
+  const handleMouseEnter = useCallback((seedId: number) => {
+    if (preloadTimer.current) {
+      clearTimeout(preloadTimer.current);
+    }
+    preloadTimer.current = setTimeout(() => {
+      preloadSeedDetail(seedId);
+    }, 300);
+  }, [preloadSeedDetail]);
+  // 处理鼠标离开
+  const handleMouseLeave = useCallback(() => {
+    if (preloadTimer.current) {
+      clearTimeout(preloadTimer.current);
+      preloadTimer.current = null;
+    }
+  }, []);
+
+  // Zustand 数据获取
   const {
     searchTerm,
     currentCategory,
@@ -24,25 +79,28 @@ export default function SeedCenter() {
     setScrollPosition,
     toggleTag,
   } = useSeedListStore();
-  
-  // 滚动容器引用
-  const containerRef = useRef<HTMLDivElement>(null);
-  
-  // 处理发布按钮点击
-  const handlePublishClick = () => {
-    router.push("/home/seed/publish");
-  };
-  // 点击种子名称跳转到详情页
-  const handleSeedClick = (seedId: number) => {
-    router.push(`/home/seed/detail/${seedId}`);
-  };
-  // 种子列表数据
-  const [seedItems, setSeedItems] = useState<SeedListItem[]>([]);
-  const pageSize = 2;
+
   // 分类和标签列表
   const allTags = Object.values(tagMap);
   const categories = Object.keys(categoryMap);
+  // 处理标签点击
+  const toggleSelection = (tag: string) => {
+    const success = toggleTag(tag);
+    if (!success) {
+      message.warning("最多只能选择5个标签");
+    }
+  };
+  // 处理分类点击
+  const handleCategoryClick = (category: string) => {
+    setCurrentCategory(category as Category);
+    if (category === "全部") {
+      setSelectedTags([]);
+    }
+  };
 
+  // 种子列表数据
+  const [seedItems, setSeedItems] = useState<SeedListItem[]>([]);
+  const pageSize = 2;
   // 无限滚动与加载相关
   const loaderRef = useRef<HTMLDivElement>(null);
   const { useRecommendSeeds, useSeedSearch, useSeedList } = useSeed();
@@ -119,7 +177,6 @@ export default function SeedCenter() {
     if (currentObserverTarget) {
       observer.observe(currentObserverTarget);
     }
-
     return () => {
       if (currentObserverTarget) {
         observer.unobserve(currentObserverTarget);
@@ -160,7 +217,6 @@ export default function SeedCenter() {
     currentCategory,
     setTotalCount,
   ]);
-
   // 更新为搜索结果
   useEffect(() => {
     if (searchTerm && searchResults && searchResults.pages.length > 0) {
@@ -171,7 +227,6 @@ export default function SeedCenter() {
       setTotalCount(lastPage.totalItems || 0);
     }
   }, [searchTerm, searchResults, setTotalCount]);
-
   // 更新为分类和标签筛选结果
   useEffect(() => {
     if (filteredSeedList && filteredSeedList.pages.length > 0 && 
@@ -184,35 +239,20 @@ export default function SeedCenter() {
     }
   }, [filteredSeedList, selectedTags, currentCategory, setTotalCount]);
 
-  // 处理标签点击
-  const toggleSelection = (tag: string) => {
-    const success = toggleTag(tag);
-    if (!success) {
-      message.warning("最多只能选择5个标签");
-    }
-  };
-  // 处理分类点击
-  const handleCategoryClick = (category: string) => {
-    setCurrentCategory(category as Category);
-    if (category === "全部") {
-      setSelectedTags([]);
-    }
-  };
-  
+  // 滚动容器引用
+  const containerRef = useRef<HTMLDivElement>(null);
   // 保存滚动位置
   const saveScrollPosition = useCallback(() => {
     if (containerRef.current) {
       setScrollPosition(containerRef.current.scrollTop);
     }
   }, [setScrollPosition]);
-  
   // 恢复滚动位置
   useEffect(() => {
     if (containerRef.current && scrollPosition > 0) {
       containerRef.current.scrollTop = scrollPosition;
     }
   }, [scrollPosition]);
-  
   // 监听滚动事件并保存位置
   useEffect(() => {
     const container = containerRef.current;
@@ -225,18 +265,186 @@ export default function SeedCenter() {
     container.addEventListener('scroll', handleScroll);
     return () => {
       container.removeEventListener('scroll', handleScroll);
-      // 组件卸载时也保存一次滚动位置
       saveScrollPosition();
     };
   }, [saveScrollPosition]);
   
-  // 页面卸载前保存滚动位置
+
+ // 缓存每个卡片的高度，避免重复计算
+  const cache = useRef(
+    new CellMeasurerCache({
+      defaultHeight: 320,
+      fixedWidth: false, // 改为false以支持响应式宽度
+    })
+  );
+
+  // 计算每个卡片的位置
+  const cellPositioner = useRef<Positioner | null>(null);
+  // 当前列数和卡片宽度
+  const currentColumns = useRef<number>(0);
+  const currentCardWidth = useRef<number>(0);
+  // 动态计算列数和卡片宽度
+  const calculateLayout = useCallback((containerWidth: number) => {
+    const availableWidth = containerWidth - CONTAINER_PADDING;
+    if (availableWidth < 600) {
+      return {
+        columnCount: 1,
+        cardWidth: availableWidth
+      };
+    }else if(availableWidth<1200){
+      return {
+        columnCount: 2,
+        cardWidth: Math.floor(availableWidth/2)
+      };
+    }
+    return {
+      columnCount: 3,
+      cardWidth: Math.floor(availableWidth/3)
+    };
+  }, []);
+
+  const initCellPositioner = useCallback(
+    (width: number) => {
+      const layout = calculateLayout(width);
+      currentColumns.current = layout.columnCount;
+      currentCardWidth.current = layout.cardWidth;
+      
+      cellPositioner.current = createMasonryCellPositioner({
+        cellMeasurerCache: cache.current,
+        columnCount: layout.columnCount,
+        columnWidth: layout.cardWidth,
+        spacer: GUTTER_SIZE,
+      });
+    },
+    [calculateLayout]
+  );
+
+    // 渲染每个卡片
+  const cellRenderer = useCallback((props: MasonryCellProps) => {
+    const { index, key, parent, style } = props;
+    const item = seedItems[index];
+    return (
+      <CellMeasurer
+        cache={cache.current}
+        index={index}
+        key={key}
+        parent={parent}
+      >
+        <div
+          key={item.id}
+          style={{ 
+            ...style, 
+            width: currentCardWidth.current || DEFAULT_WIDTH, 
+            marginBottom: GUTTER_SIZE 
+          }}
+          className="bg-white border border-gray-200 rounded-lg overflow-hidden shadow-sm hover:shadow-md hover:border-teal-300 transition-all transform hover:-translate-y-1 cursor-pointer"
+          onMouseEnter={() => handleMouseEnter(item.id)}
+          onMouseLeave={handleMouseLeave}
+          onClick={() => handleSeedClick(item.id)}
+        >
+          <div className="p-4">
+            <div className="flex justify-between items-start mb-2">
+              <span
+                className={`px-2 py-1 rounded-full text-xs font-medium ${
+                  item.status === "normal"
+                    ? "bg-green-100 text-green-800"
+                    : "bg-red-100 text-red-800"
+                }`}
+              >
+                {item.status}
+              </span>
+            </div>
+
+            <h3 className="font-semibold text-gray-800 text-lg mb-2 line-clamp-2 hover:text-teal-600 transition-colors">
+              {item.name}
+            </h3>
+
+            {item.description && (
+              <p className="text-sm text-gray-500 mb-3">{item.description}</p>
+            )}
+
+            {item.tags && item.tags.length > 0 && (
+              <div className="flex flex-wrap gap-1 mb-3">
+                {item.tags.slice(0, 3).map((tag, index) => (
+                  <span
+                    key={index}
+                    className="inline-block px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded"
+                  >
+                    {tag}
+                  </span>
+                ))}
+                {item.tags.length > 3 && (
+                  <span className="inline-block px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded">
+                    +{item.tags.length - 3}
+                  </span>
+                )}
+              </div>
+            )}
+
+            <div className="flex justify-between items-center text-sm mt-4">
+              <div className="flex items-center text-gray-600">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="h-4 w-4 mr-1"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M8 16l2.879-2.879m0 0a3 3 0 104.243-4.242 3 3 0 00-4.243 4.242zM21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                  />
+                </svg>
+                {item.size}
+              </div>
+              <div
+                className={`font-medium ${
+                  item.price > 0 ? "text-amber-600" : "text-green-600"
+                }`}
+              >
+                {item.price > 0 ? `${item.price} 积分` : "免费"}
+              </div>
+            </div>
+          </div>
+          <div className="bg-gray-50 px-4 py-3 flex justify-between items-center border-t">
+            <div className="flex items-center">
+              {item.downloadCount !== undefined && (
+                <span className="text-xs text-gray-500 mr-3 flex items-center">
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    className="h-3 w-3 mr-1"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10"
+                    />
+                  </svg>
+                  {item.downloadCount}
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+      </CellMeasurer>
+    );
+  }, [seedItems, handleSeedClick, handleMouseEnter, handleMouseLeave]);
+
+  // 组件卸载时清理预加载定时器
   useEffect(() => {
     return () => {
-      saveScrollPosition();
+      if (preloadTimer.current) {
+        clearTimeout(preloadTimer.current);
+      }
     };
-  }, [saveScrollPosition]);
-
+  }, []);
+  
   return (
     <Navbar name="种子中心">
       <div ref={containerRef} className="bg-white rounded-lg shadow p-6 h-full overflow-y-auto">
@@ -390,115 +598,44 @@ export default function SeedCenter() {
             )}
           </div>
         ) : (
-          <Masonry
-            breakpointCols={{
-              default: 3,
-              1100: 2,
-              700: 1
-            }}
-            className="flex w-auto -ml-4"
-            columnClassName="pl-4 bg-clip-padding"
-          >
-            {seedItems.map((item) => (
-              <div
-                key={item.id}
-                className="bg-white border border-gray-200 rounded-lg overflow-hidden shadow-sm hover:shadow-md hover:border-teal-300 transition-all transform hover:-translate-y-1 cursor-pointer mb-4"
-                onClick={() => handleSeedClick(item.id)}
-              >
-                <div className="p-4">
-                  <div className="flex justify-between items-start mb-2">
-                    <span
-                      className={`px-2 py-1 rounded-full text-xs font-medium ${
-                        item.status === "normal"
-                          ? "bg-green-100 text-green-800"
-                          : "bg-red-100 text-red-800"
-                      }`}
-                    >
-                      {item.status}
-                    </span>
-                  </div>
+          <WindowScroller>
+            {({ height, isScrolling, scrollTop }) => (
+              <div style={{ minHeight: "600px" }}>
+                <AutoSizer disableHeight>
+                  {({ width }) => {
+                    // 计算布局
+                    const requiredLayout = calculateLayout(width);
 
-                  <h3 className="font-semibold text-gray-800 text-lg mb-2 line-clamp-2 hover:text-teal-600 transition-colors">
-                    {item.name}
-                  </h3>
+                    // 检查是否需要重新初始化布局
+                    const needsReinit =
+                      !cellPositioner.current ||
+                      currentColumns.current !== requiredLayout.columnCount ||
+                      currentCardWidth.current !== requiredLayout.cardWidth;
+                    if (needsReinit) {
+                      initCellPositioner(width);
+                      cache.current.clearAll();
+                    }
 
-                  {item.description && (
-                    <p className="text-sm text-gray-500 mb-3">
-                      {item.description}
-                    </p>
-                  )}
-
-                  {item.tags && item.tags.length > 0 && (
-                    <div className="flex flex-wrap gap-1 mb-3">
-                      {item.tags.slice(0, 3).map((tag, index) => (
-                        <span
-                          key={index}
-                          className="inline-block px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded"
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                      {item.tags.length > 3 && (
-                        <span className="inline-block px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded">
-                          +{item.tags.length - 3}
-                        </span>
-                      )}
-                    </div>
-                  )}
-
-                  <div className="flex justify-between items-center text-sm mt-4">
-                    <div className="flex items-center text-gray-600">
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        className="h-4 w-4 mr-1"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth={2}
-                          d="M8 16l2.879-2.879m0 0a3 3 0 104.243-4.242 3 3 0 00-4.243 4.242zM21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                        />
-                      </svg>
-                      {item.size}
-                    </div>
-                    <div
-                      className={`font-medium ${
-                        item.price > 0 ? "text-amber-600" : "text-green-600"
-                      }`}
-                    >
-                      {item.price > 0 ? `${item.price} 积分` : "免费"}
-                    </div>
-                  </div>
-                </div>
-                <div className="bg-gray-50 px-4 py-3 flex justify-between items-center border-t">
-                  <div className="flex items-center">
-                    {item.downloadCount !== undefined && (
-                      <span className="text-xs text-gray-500 mr-3 flex items-center">
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          className="h-3 w-3 mr-1"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                        >
-                          <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10"
-                          />
-                        </svg>
-                        {item.downloadCount}
-                      </span>
-                    )}
-                  </div>
-                </div>
+                    return (
+                      <Masonry
+                        autoHeight
+                        cellCount={seedItems.length}
+                        cellMeasurerCache={cache.current}
+                        cellPositioner={cellPositioner.current!}
+                        cellRenderer={cellRenderer}
+                        height={height}
+                        width={width}
+                        isScrolling={isScrolling}
+                        scrollTop={scrollTop}
+                        overscanByPixels={200}
+                        style={{ willChange: "transform" }}
+                      />
+                    );
+                  }}
+                </AutoSizer>
               </div>
-            ))}
-          </Masonry>
+            )}
+          </WindowScroller>
         )}
         <div
           ref={loaderRef}

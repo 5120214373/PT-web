@@ -1,10 +1,4 @@
 import request from "../utils/request";
-import type {
-  BountyListItem,
-  MyBounty,
-  AppendedBounty,
-  SubmittedBounty,
-} from "../types/bounty";
 import axios from "axios";
 import { getTagIdsByNames , getCategoryIdByName } from "@/constants";
 import auth from "@/utils/auth";

@@ -2,7 +2,7 @@ import request from "@/utils/request";
 import { Message, Conversation } from "@/types/message";
 
 /**
- * 获取用户所有对话列表
+ * 获取用户对话列表
  * @returns Promise<Conversation[]> 对话列表
  */
 export async function getConversations(): Promise<Conversation[]> {
@@ -10,14 +10,7 @@ export async function getConversations(): Promise<Conversation[]> {
     const response = await request.get(
         "/api/messages/conversations"
     ).promise;
-    // 打印返回内容，调试用
-    console.log("getConversations返回：", response);
-
-    // 兼容各种返回结构
     const arr = response?.data?.data || response?.data || [];
-    if (!Array.isArray(arr)) {
-      return [];
-    }
     const res: Conversation[] = arr.map((item: any) => ({
       id: item.id?.toString?.() || "",
       participantId: item.user2Id?.toString?.() || "",
@@ -25,16 +18,9 @@ export async function getConversations(): Promise<Conversation[]> {
       participantAvatar: item.user2Avatar || "",
       lastMessage: item.lastMessage
           ? {
-            id: "",
             content: item.lastMessage,
-            senderId: item.user1Id?.toString?.() || "",
-            receiverId: item.user2Id?.toString?.() || "",
-            senderName: item.user1Name || "",
-            receiverName: item.user2Name || "",
-            senderAvatar: item.user1Avatar || "",
-            receiverAvatar: item.user2Avatar || "",
             timestamp: item.lastMessageTime
-                ? new Date(item.lastMessageTime.join("-")).getTime()
+                ? item.lastMessageTime.join("-")
                 : undefined,
             read: true,
           }
@@ -47,7 +33,11 @@ export async function getConversations(): Promise<Conversation[]> {
     throw error;
   }
 }
-// ... existing code ...
+/**
+ * 获取指定对话的消息列表
+ * @param conversationId 对话ID
+ * @returns Promise<Message[]> 消息列表
+ * */
 export async function getConversationMessages(
     conversationId: string
 ): Promise<Message[]> {
@@ -58,48 +48,22 @@ export async function getConversationMessages(
     console.log("getConversationMessages返回：", response);
 
     const arr = response?.data?.data || response?.data || [];
-    if (!Array.isArray(arr)) {
-      return [];
-    }
     const messages: Message[] = arr.map((item: any) => ({
       id: item.id?.toString?.() || "",
       content: item.content || "",
       senderId: item.fromUserId?.toString?.() || "",
       receiverId: item.toUserId?.toString?.() || "",
       senderName: item.fromUserName || "",
-      receiverName: item.toUserName || "",
       senderAvatar: item.fromUserAvatar || "",
-      receiverAvatar: item.toUserAvatar || "",
       timestamp: item.sentAt
-          ? new Date(Array.isArray(item.sentAt) ? item.sentAt.join("-") : item.sentAt).getTime()
+          ? item.sentAt.join("-")
           : undefined,
       read: item.isRead,
-      conversationId: item.conversationId?.toString?.() || "", // 确保这里也映射
+      conversationId: item.conversationId?.toString?.() || "", 
     }));
     return messages;
   } catch (error) {
     console.error("获取对话消息失败:", error);
-    throw error;
-  }
-}
-// ... existing code ...
-/**
- * 发送新消息（HTTP方式，保留）
- * @param message 消息内容
- * @returns Promise<Message> 已发送的消息
- */
-export async function sendMessage(message: {
-  content: string;
-  receiverId: string;
-}): Promise<Message> {
-  try {
-    const response = await request.post(
-        "/api/messages/send",
-        { data: message }
-    ).promise;
-    return response.data;
-  } catch (error) {
-    console.error("发送消息失败:", error);
     throw error;
   }
 }
@@ -117,28 +81,6 @@ export async function markMessageAsRead(
     return { success: true };
   } catch (error) {
     console.error("标记消息已读失败:", error);
-    throw error;
-  }
-}
-
-/**
- * 创建新对话
- * @param userId 要对话的用户ID
- * @returns Promise<Conversation> 创建的对话
- */
-export async function createConversation(
-    userId: string
-): Promise<Conversation> {
-  try {
-    const response = await request.post(
-        "/api/messages/conversations",
-        {
-          data: { participantId: userId },
-        }
-    ).promise;
-    return response.data;
-  } catch (error) {
-    console.error("创建对话失败:", error);
     throw error;
   }
 }

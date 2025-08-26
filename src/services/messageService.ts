@@ -1,33 +1,45 @@
 import { Client } from '@stomp/stompjs';
 import SockJS from 'sockjs-client';
+import auth from "@/utils/auth";
 
 const WS_URL = "http://localhost:8080/ws"; // 注意这里是 http，不是 ws
 
 let stompClient: Client | null = null;
-let connected = false;
-
-export function connect(userId: string, onMessage: (msg: any) => void) {
-  if (connected) return;
+export function connect(userId: string) {
+  if (stompClient?.active) {
+    return;
+  }
 
   stompClient = new Client({
-    // 关键：用 webSocketFactory + SockJS
     webSocketFactory: () => new SockJS(WS_URL),
+    connectHeaders: {
+      userId: userId ,
+    token: auth.getToken() || ""
+  },
     reconnectDelay: 5000,
     onConnect: () => {
-      connected = true;
-      stompClient?.subscribe('/user/queue/messages', (message) => {
-        const data = JSON.parse(message.body);
-        onMessage(data);
+      console.log('STOMP 内部：连接成功！');
+      window.dispatchEvent(new CustomEvent('ws:connected'));
+
+      // 订阅用户专属的私信队列
+      stompClient?.subscribe(`/user/queue/messages/`, (message) => {
+        try {
+          const parsedMessage = JSON.parse(message.body);
+          window.dispatchEvent(new CustomEvent('ws:message', { detail: parsedMessage }));
+        } catch (e) {
+          console.error("消息解析失败:", e);
+        }
       });
-      console.log('STOMP 已连接');
     },
-    onStompError: (frame) => {
-      console.error('STOMP 错误', frame.headers['message'], frame.body);
-      connected = false;
-    },
+
     onDisconnect: () => {
-      connected = false;
-      console.log('STOMP 已断开');
+      console.log('STOMP 内部：连接断开！');
+      window.dispatchEvent(new CustomEvent('ws:disconnected'));
+    },
+
+    onStompError: (frame) => {
+      console.error('STOMP 内部：发生错误', frame);
+      window.dispatchEvent(new CustomEvent('ws:disconnected'));
     },
   });
 
@@ -35,7 +47,7 @@ export function connect(userId: string, onMessage: (msg: any) => void) {
 }
 
 export function sendMessageWS(fromUserId: string, toUserId: string, content: string) {
-  if (!stompClient || !connected) {
+  if (!stompClient?.active) {
     console.error('未连接 STOMP');
     return;
   }

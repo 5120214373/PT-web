@@ -31,11 +31,6 @@ export const tagMap: Record<string, string> = {
   "29": "完结"
 };
 
-// 根据标签ID获取标签名称
-export function getTagNameById(id: string): string {
-  return tagMap[id] || "未知标签";
-}
-
 export function getTagIdByName(name: string): number | undefined {
   if(name.match(/^\d+$/)) return Number(name);
   for (const [id, tagName] of Object.entries(tagMap)) {

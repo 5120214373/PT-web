@@ -1,7 +1,6 @@
 import { useMutation, useQuery, useQueryClient, useInfiniteQuery } from "@tanstack/react-query";
 import { seedApi } from "@/apinew/seedApi"; 
 import type { publishSeedData, SeedDetail } from "@/types/seed";
-import { getCategoryNameById ,getTagNameById} from "@/constants";
 
 // 定义API返回的记录类型
 export interface SeedRecord {
@@ -150,36 +149,8 @@ export function useSeed() {
     queryKey: ["seedDetail", id],
     queryFn: async () => {
       if (!id) return null;
-      
       const response = await seedApi.getSeedDetail(id).promise;
-      const res = response.data;
-      
-      // 从API返回数据构建SeedDetail对象
-      const seedDetail: SeedDetail = {
-        torrentId: res.torrentId,
-        name: res.torrentName,
-        description: res.torrentDescription,
-        imgUrl: res?.imgUrl,
-        publisherId: res.uploaderId,
-        publisherName: res.uploaderName,
-        publisherLevel: res?.publisherLevel,
-        publisherAvatar: res?.publisherAvatar,
-        size: res.torrentSize,
-        publishTime: res.uploadTime?.join("-"),
-        downloadCount: res.downloadCount,
-        status: res.torrentStatus,
-        price: res.originPrice,
-        downloadLimit: res.downloadLimit,
-        score: res.score,
-        scoreCount: res.markingCount,
-        categoryId: res.categoryId,
-        categoryName: res.categoryName || getCategoryNameById(res.categoryId || "0"),
-        tags: res.tagIds
-          ? res.tagIds.map((id: string) => getTagNameById(id))
-          : res.tagNames || [],
-      };
-      
-      return seedDetail;
+      return response.data as SeedDetail;
     },
     enabled: !!id, // 只有当id存在时才执行查询
     staleTime: 5 * 60 * 1000, // 5分钟缓存

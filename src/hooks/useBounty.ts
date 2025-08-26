@@ -16,8 +16,7 @@ export function useBounty() {
       queryFn: async () => {
         try {
           const response = await bountyApi.getMyBounties().promise;
-          const data = response;
-          const bounties: MyBounty[] = data.map((item: any) => ({
+          const bounties: MyBounty[] = response.map((item: any) => ({
             bountyId: item.bounty?.bountyId, // 追加/取消悬赏用
             torrentId: item.submission?.torrentId, // 下载用
             submissionId: item.submission?.submissionId, // 申请仲裁用
@@ -43,8 +42,7 @@ export function useBounty() {
       queryFn: async () => {
         try {
           const response = await bountyApi.getMyAppendedBounties().promise;
-          const data = response;
-          const bounties: AppendedBounty[] = data.map((item: any) => ({
+          const bounties: AppendedBounty[] = response.map((item: any) => ({
             bountyId: item.bounty?.bountyId, // 追加悬赏用 提交种子用
             torrentId: item.submission?.torrentId, // 下载用
             submissionId: item.submission?.submissionId,
@@ -70,8 +68,7 @@ export function useBounty() {
       queryFn: async () => {
         try {
           const response = await bountyApi.getMySubmittedBounties().promise;
-          const data = response;
-          const bounties: SubmittedBounty[] = data.map((item: any) => ({
+          const bounties: SubmittedBounty[] = response.map((item: any) => ({
             bountyId: item.bounty.bountyId,
             torrentId: item.submission.torrentId, // 下载用
             submissionId: item.submission.submissionId,
@@ -97,8 +94,7 @@ export function useBounty() {
       queryFn: async () => {
         try {
           const response = await bountyApi.getBountyList().promise;
-          const data = response;
-          const bounties: BountyListItem[] = data.map((item: any) => ({
+          const bounties: BountyListItem[] = response.map((item: any) => ({
             bountyId: item.bounty?.bountyId, // 追加悬赏用 提交种子用
             submissionId: item.submission?.submissionId,
             torrentId: item.submission?.torrentId, // 下载用

@@ -3,65 +3,46 @@
 import React, { useState } from "react";
 import Image from 'next/image';
 import { useRouter } from "next/navigation";
-import { createConversation } from "@/api/message";
+import { useMessageStore } from "@/store/messageStore";
 
 interface UserAvatarProps {
   userId: string;
   avatarUrl?: string;
   username?: string;
-  size?: "sm" | "md" | "lg";
-  className?: string;
 }
 
 const UserAvatar: React.FC<UserAvatarProps> = ({
   userId,
   avatarUrl,
   username = "",
-  size = "md",
-  className = "",
 }) => {
   const [showPopup, setShowPopup] = useState(false);
   const [loading, setLoading] = useState(false);
   const router = useRouter();
 
-  // 根据尺寸设置样式
-  const sizeClasses = {
-    sm: "w-8 h-8",
-    md: "w-10 h-10",
-    lg: "w-12 h-12",
+  // 点击头像打开弹窗
+  const handleAvatarClick = () => {
+    setShowPopup(true);
   };
-
-  // 关闭弹窗的处理函数
+  // 关闭弹窗
   const handleClose = (e: React.MouseEvent) => {
     e.stopPropagation();
     setShowPopup(false);
   };
 
-  // 点击头像的处理函数
-  const handleAvatarClick = () => {
-    setShowPopup(true);
-  };
-  // 发送消息的处理函数
+  // 跳转到私信页面
+  const { setToUser } = useMessageStore();
   const handleSendMessage = async (e: React.MouseEvent) => {
     e.stopPropagation();
-
     if (loading) return;
 
     try {
       setLoading(true);
-
-      // 创建新对话或获取现有对话
-      const conversation = await createConversation(userId);
-
-      // 关闭弹窗
+      setToUser({ id: userId, name: username, avatar: avatarUrl || '' });
       setShowPopup(false);
-
-      // 导航到消息页面并选择该对话
-      router.push(`/home/user/message?conversation=${conversation.id}`);
+      router.push(`/home/user/message`);
     } catch (error) {
-      console.error("创建对话失败:", error);
-      // 如果创建失败，也导航到消息页面
-      router.push("/home/user/message");
+      console.error("跳转失败:", error);
     } finally {
       setLoading(false);
     }
@@ -76,18 +57,17 @@ const UserAvatar: React.FC<UserAvatarProps> = ({
     <div className="relative inline-block">
       {/* 头像 */}
       <div
-        className={`${sizeClasses[size]} rounded-full bg-teal-500 flex items-center justify-center text-white cursor-pointer ${className}`}
+        className={`w-10 h-10 rounded-full bg-teal-500 flex items-center justify-center text-white cursor-pointer`}
         onClick={handleAvatarClick}
       >
         {avatarUrl ? (
           <Image
             src={avatarUrl}
             alt={username || "用户头像"}
-            width={size === 'sm' ? 32 : size === 'md' ? 40 : 48}
-            height={size === 'sm' ? 32 : size === 'md' ? 40 : 48}
+            width="40"
+            height="40"
             className="rounded-full object-cover w-full h-full"
             onError={(e) => {
-              // 如果图片加载失败，显示用户名首字母
               const target = e.target as HTMLImageElement;
               target.style.display = "none";
               if (target.parentElement) {
@@ -106,11 +86,11 @@ const UserAvatar: React.FC<UserAvatarProps> = ({
           {/* 透明遮罩，点击关闭弹窗 */}
           <div className="fixed inset-0 z-10" onClick={handleClose} />
 
-          {/* 弹出内容 */}
+          {/* 弹窗部分 */}
           <div className="absolute z-20 mt-2 w-48 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 p-2">
             <div className="flex flex-col">
               <button
-                className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-teal-100 hover:text-teal-900 rounded-md transition-colors"
+                className="w-full cursor-pointer text-left px-4 py-2 text-sm text-gray-700 hover:bg-teal-100 hover:text-teal-900 rounded-md transition-colors"
                 onClick={handleSendMessage}
                 disabled={loading}
               >

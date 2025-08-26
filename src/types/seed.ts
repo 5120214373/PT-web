@@ -1,33 +1,29 @@
 import {Comment} from "./comment";
-//new type ok
 export interface SeedDetail{
-    torrentId: number;                // 对应后端的 torrentId
-    name: string;             // 对应后端的 torrentName    
-    description: string;      // 描述
-    imgUrl?: string;          // 图片URL
+    torrentId: number;
+    torrentName: string;
+    torrentDescription: string;
+    imgUrl?: string;
 
-    publisherId?: number;      // 发布者ID，对应后端的 uploaderId
-    publisherName?: string;        // 发布者名称，对应后端的 uploaderName
-    publisherLevel?: string;   // 发布者等级，对应后端的 uploaderLevel
-    publisherAvatar?: string; // 发布者头像URL，对应后端的 uploaderAvatar
+    uploaderId?: number;
+    uploaderName?: string;
+    uploaderLevel?: string;
+    uploaderAvatar?: string;
 
-    size?: string;              // 文件大小，对应后端的 torrentSize
-    publishTime?: string;       // 发布时间，对应后端的 uploadTime
-    downloadCount?: number;         // 下载次数，对应后端的 downloadCount
-    status?: string;           // 种子状态，对应后端的 torrentStatus
-    price?: number;            // 价格，对应后端的 originPrice
-    downloadLimit?: number;    // 下载限制，对应后端的 downloadLimit
+    torrentSize?: string;
+    uploadTime?: number[];
+    uploadTimeStr?: string; // 发布时间字符串格式
+    downloadCount?: number;
+    torrentStatus?: string;
+    originPrice?: number;
+    downloadLimit?: number;
 
-    score?: number;           // 评分，对应后端的 score
-    scoreCount?: number;      // 评分数量，对应后端的 markingCount
+    score?: number;           // 评分
+    markingCount?: number;      // 评分数量
+    tagNames?: string[];
 
-    categoryId?: number;       // 分类ID，对应后端的 categoryId 无数据
-    categoryName?: string;     // 分类名称，对应后端的 categoryName 无数据
-    tags?: string[];           // 标签列表
-
-    comments?: Comment[];        // 评论列表 !!!
+    comments?: Comment[];
 }
-//ok
 export interface publishSeedData {
     name: string;            // 种子标题
     description: string;     // 种子描述
